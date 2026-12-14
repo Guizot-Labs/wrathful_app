@@ -1,0 +1,15 @@
+*.iml
+.gradle/
+/local.properties
+/.idea/
+.DS_Store
+/build/
+/app/build/
+/captures/
+.externalNativeBuild/
+.cxx/
+.kotlin/
+
+# Hasil analisis APK pihak ketiga (card art bank, screenshot, data mentah, APK):
+# repo ini publik, jadi seluruh folder tidak ikut di-commit.
+/worthful-bundle/
