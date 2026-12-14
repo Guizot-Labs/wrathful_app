@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_wallet">Wallet</string>
+    <string name="tab_spending">Spending</string>
+    <string name="tab_assets">Assets</string>
+    <string name="tab_bills">Bills</string>
+    <string name="tab_account">Account</string>
+
+    <string name="add">Add</string>
+    <string name="add_sheet_title">What do you want to log?</string>
+    <string name="add_card">Card</string>
+    <string name="add_card_desc">Credit, debit, or pay-later</string>
+    <string name="add_transaction">Transaction</string>
+    <string name="add_transaction_desc">Expense or income</string>
+    <string name="add_bill">Recurring bill</string>
+    <string name="add_bill_desc">Subscriptions, utilities, monthly payments</string>
+    <string name="add_asset">Asset</string>
+    <string name="add_asset_desc">Savings, investments, property</string>
+    <string name="add_budget">Budget</string>
+    <string name="add_budget_desc">Spending cap per category</string>
+    <string name="coming_soon">Coming soon</string>
+
+    <string name="hide_amounts">Hide amounts</string>
+    <string name="show_amounts">Show amounts</string>
+    <string name="previous_month">Previous month</string>
+    <string name="next_month">Next month</string>
+
+    <string name="wallet_title">Wallet</string>
+    <string name="wallet_remaining_limit">Available credit</string>
+    <string name="wallet_empty_title">No cards yet</string>
+    <string name="wallet_empty_body">Add your first card to see limits and statement dates in one place.</string>
+    <string name="wallet_empty_action">Add card</string>
+
+    <string name="spending_title">Spending</string>
+    <string name="spending_total">Total spent</string>
+    <string name="spending_empty_title">No transactions this month</string>
+    <string name="spending_empty_body">Every expense you log shows up here, grouped by day.</string>
+    <string name="spending_empty_action">Log transaction</string>
+
+    <string name="assets_title">Assets</string>
+    <string name="assets_net_worth">Net worth</string>
+    <string name="assets_empty_title">Your net worth starts here</string>
+    <string name="assets_empty_body">Add savings, investments, or valuables. Debts and used credit are subtracted automatically.</string>
+    <string name="assets_empty_action">Add asset</string>
+
+    <string name="bills_title">Bills</string>
+    <string name="bills_left_to_pay">Still to pay</string>
+    <string name="bills_empty_title">No recurring bills</string>
+    <string name="bills_empty_body">Log subscriptions and monthly bills to get a reminder before they are due.</string>
+    <string name="bills_empty_action">Add bill</string>
+
+    <string name="account_title">Account</string>
+    <string name="account_appearance">Appearance</string>
+    <string name="account_theme">Theme</string>
+    <string name="account_theme_dark">Dark</string>
+    <string name="account_theme_light">Light</string>
+    <string name="account_theme_system">Follow system</string>
+    <string name="account_accent">Accent color</string>
+    <string name="account_privacy">Privacy</string>
+    <string name="account_hide_amounts_desc">Replace every amount with •••• when you are in public.</string>
+    <string name="account_local_note">All data is stored only on this device.</string>
+    <string name="account_licenses">Inter font © The Inter Project Authors, SIL OFL 1.1 license.</string>
+
+    <string name="accent_graphite">Graphite</string>
+    <string name="accent_blue">Blue</string>
+    <string name="accent_burgundy">Burgundy</string>
+    <string name="accent_green">Green</string>
+    <string name="accent_orange">Orange</string>
+    <string name="accent_pink">Pink</string>
+    <string name="accent_purple">Purple</string>
+    <string name="accent_teal">Teal</string>
+</resources>

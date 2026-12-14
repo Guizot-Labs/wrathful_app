@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Wrathful</string>
+
+    <!-- Tab -->
+    <string name="tab_wallet">Dompet</string>
+    <string name="tab_spending">Belanja</string>
+    <string name="tab_assets">Aset</string>
+    <string name="tab_bills">Tagihan</string>
+    <string name="tab_account">Akun</string>
+
+    <!-- Tombol tambah -->
+    <string name="add">Tambah</string>
+    <string name="add_sheet_title">Mau mencatat apa?</string>
+    <string name="add_card">Kartu</string>
+    <string name="add_card_desc">Kredit, debit, atau paylater</string>
+    <string name="add_transaction">Transaksi</string>
+    <string name="add_transaction_desc">Pengeluaran atau pemasukan</string>
+    <string name="add_bill">Tagihan rutin</string>
+    <string name="add_bill_desc">Langganan, listrik, cicilan bulanan</string>
+    <string name="add_asset">Aset</string>
+    <string name="add_asset_desc">Tabungan, investasi, properti</string>
+    <string name="add_budget">Budget</string>
+    <string name="add_budget_desc">Batas belanja per kategori</string>
+    <string name="coming_soon">Segera hadir</string>
+
+    <!-- Ringkasan -->
+    <string name="hide_amounts">Sembunyikan nominal</string>
+    <string name="show_amounts">Tampilkan nominal</string>
+    <string name="previous_month">Bulan sebelumnya</string>
+    <string name="next_month">Bulan berikutnya</string>
+
+    <!-- Dompet -->
+    <string name="wallet_title">Dompet</string>
+    <string name="wallet_remaining_limit">Sisa limit</string>
+    <string name="wallet_empty_title">Belum ada kartu</string>
+    <string name="wallet_empty_body">Catat kartu pertamamu untuk melihat limit dan tanggal tagihan di satu tempat.</string>
+    <string name="wallet_empty_action">Tambah kartu</string>
+
+    <!-- Belanja -->
+    <string name="spending_title">Belanja</string>
+    <string name="spending_total">Total keluar</string>
+    <string name="spending_empty_title">Belum ada transaksi bulan ini</string>
+    <string name="spending_empty_body">Setiap pengeluaran yang kamu catat akan muncul di sini, dikelompokkan per hari.</string>
+    <string name="spending_empty_action">Catat transaksi</string>
+
+    <!-- Aset -->
+    <string name="assets_title">Aset</string>
+    <string name="assets_net_worth">Kekayaan bersih</string>
+    <string name="assets_empty_title">Kekayaan bersihmu dimulai di sini</string>
+    <string name="assets_empty_body">Tambahkan tabungan, investasi, atau barang berharga. Utang dan limit terpakai akan dikurangkan otomatis.</string>
+    <string name="assets_empty_action">Tambah aset</string>
+
+    <!-- Tagihan -->
+    <string name="bills_title">Tagihan</string>
+    <string name="bills_left_to_pay">Belum dibayar</string>
+    <string name="bills_empty_title">Tidak ada tagihan rutin</string>
+    <string name="bills_empty_body">Catat langganan dan tagihan bulanan supaya kamu diingatkan sebelum jatuh tempo.</string>
+    <string name="bills_empty_action">Tambah tagihan</string>
+
+    <!-- Akun -->
+    <string name="account_title">Akun</string>
+    <string name="account_appearance">Tampilan</string>
+    <string name="account_theme">Tema</string>
+    <string name="account_theme_dark">Gelap</string>
+    <string name="account_theme_light">Terang</string>
+    <string name="account_theme_system">Ikuti sistem</string>
+    <string name="account_accent">Warna aksen</string>
+    <string name="account_privacy">Privasi</string>
+    <string name="account_hide_amounts_desc">Ganti semua nominal dengan •••• saat dipakai di tempat umum.</string>
+    <string name="account_local_note">Semua data tersimpan hanya di perangkat ini.</string>
+    <string name="account_licenses">Font Inter © The Inter Project Authors, lisensi SIL OFL 1.1.</string>
+
+    <!-- Aksen -->
+    <string name="accent_graphite">Grafit</string>
+    <string name="accent_blue">Biru</string>
+    <string name="accent_burgundy">Merah anggur</string>
+    <string name="accent_green">Hijau</string>
+    <string name="accent_orange">Jingga</string>
+    <string name="accent_pink">Merah muda</string>
+    <string name="accent_purple">Ungu</string>
+    <string name="accent_teal">Toska</string>
+</resources>
