@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="previous_year">Previous year</string>
+    <string name="next_year">Next year</string>
+    <string name="undo">Undo</string>
+
+    <!-- Auto-record -->
+    <string name="automation_title">Auto-record</string>
+    <string name="automation_listener_label">Wrathful — record transactions from bank notifications</string>
+    <string name="automation_account_desc">Read transaction notifications from bank apps you choose, then confirm before they\'re saved.</string>
+    <string name="automation_privacy_title">What is read and stored</string>
+    <string name="automation_privacy_body">Only notifications from the apps you add below are read; other apps\' notifications are discarded unopened. What\'s read goes to a \"To review\" inbox — nothing is saved as a transaction until you confirm it. Notification text is stored encrypted on this device and deleted once the transaction is confirmed or dismissed. Nothing is sent to the internet.</string>
+    <string name="automation_active">Active</string>
+    <string name="automation_grant">Allow notification access</string>
+    <string name="automation_grant_hint">You\'ll be taken to Settings. Turn on Wrathful, then come back.</string>
+    <string name="automation_sources">Apps to read</string>
+    <string name="automation_sources_empty">None yet. Add your bank or e-wallet app.</string>
+    <string name="automation_add_app">Add app</string>
+    <string name="automation_no_apps">No other apps to add.</string>
+    <string name="automation_known">Recognized</string>
+    <string name="automation_remove_app">Remove %1$s from the list</string>
+    <string name="automation_default_card">Default card</string>
+    <string name="automation_no_default_card">None (cash/account)</string>
+    <string name="automation_default_card_hint">Used for expenses when the card\'s last 4 digits aren\'t in the notification.</string>
+    <string name="automation_tools">Tools</string>
+    <string name="automation_inbox_desc">Transactions that were read and are waiting for confirmation.</string>
+    <string name="automation_patterns_note">Reading patterns are based on common Indonesian bank and e-wallet notification formats, not on real samples yet. If something is misread, try its text in \"Parser test\".</string>
+
+    <!-- Inbox -->
+    <string name="inbox_title">To review</string>
+    <string name="inbox_empty_title">Nothing to review</string>
+    <string name="inbox_empty_body">Transactions from bank notifications will show up here for you to confirm.</string>
+    <string name="inbox_filter_all">All</string>
+    <string name="inbox_filter_ready">Ready</string>
+    <string name="inbox_filter_check">To check</string>
+    <string name="inbox_filter_empty">No transactions in this filter.</string>
+    <plurals name="inbox_save_ready">
+        <item quantity="one">Save %1$d ready</item>
+        <item quantity="other">Save %1$d ready</item>
+    </plurals>
+    <plurals name="inbox_saved">
+        <item quantity="one">%1$d transaction saved</item>
+        <item quantity="other">%1$d transactions saved</item>
+    </plurals>
+    <string name="inbox_dismissed">Transaction dismissed</string>
+    <string name="inbox_dismiss">Dismiss</string>
+    <string name="inbox_no_merchant">Merchant not read</string>
+    <string name="inbox_badge_ready">Ready</string>
+    <string name="inbox_badge_check">Check reading</string>
+    <string name="inbox_badge_duplicate">Possible duplicate</string>
+    <string name="inbox_badge_category">Pick a category</string>
+    <string name="inbox_pick_category">Not chosen</string>
+    <string name="inbox_show_raw">Show notification text</string>
+    <string name="inbox_hide_raw">Hide text</string>
+    <string name="inbox_privacy_note">Notification text is deleted after the transaction is saved or dismissed.</string>
+    <plurals name="pending_strip">
+        <item quantity="one">%1$d transaction from notifications to review</item>
+        <item quantity="other">%1$d transactions from notifications to review</item>
+    </plurals>
+
+    <!-- Parser test -->
+    <string name="parser_test_title">Parser test</string>
+    <string name="parser_test_desc">Paste a real notification to see what gets read.</string>
+    <string name="parser_test_intro">Paste your bank notification\'s title and text. Nothing on this screen is saved.</string>
+    <string name="parser_test_field_title">Notification title (optional)</string>
+    <string name="parser_test_field_text">Notification text</string>
+    <string name="parser_ignored">Ignored — won\'t go to the inbox</string>
+    <string name="parser_reason_otp">Contains an OTP/verification code.</string>
+    <string name="parser_reason_failed">The transaction failed or was declined.</string>
+    <string name="parser_reason_promo">Looks like a promotion, not a transaction.</string>
+    <string name="parser_reason_no_amount">No amount (Rp/IDR) was found.</string>
+    <string name="parser_reason_balance">Only contains balance information.</string>
+    <string name="parser_read_ok">Read — will go to the inbox</string>
+    <string name="parser_read_check">Read, but needs checking (type or merchant unclear)</string>
+    <string name="parser_type">Type</string>
+    <string name="parser_merchant">Merchant</string>
+    <string name="parser_card">Card</string>
+
+    <!-- Notifications -->
+    <string name="notif_channel_automation">Transactions to review</string>
+    <plurals name="notif_pending_title">
+        <item quantity="one">%1$d transaction to review</item>
+        <item quantity="other">%1$d transactions to review</item>
+    </plurals>
+    <string name="notif_pending_body">Tap to confirm before it\'s saved.</string>
+</resources>

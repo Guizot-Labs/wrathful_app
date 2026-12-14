@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="previous_year">Tahun sebelumnya</string>
+    <string name="next_year">Tahun berikutnya</string>
+    <string name="undo">Urungkan</string>
+
+    <!-- Catat otomatis -->
+    <string name="automation_title">Catat otomatis</string>
+    <string name="automation_listener_label">Wrathful — catat transaksi dari notifikasi bank</string>
+    <string name="automation_account_desc">Baca notifikasi transaksi dari app bank pilihan Anda, lalu konfirmasi sebelum disimpan.</string>
+    <string name="automation_privacy_title">Apa yang dibaca dan disimpan</string>
+    <string name="automation_privacy_body">Hanya notifikasi dari app yang Anda tambahkan di bawah yang dibaca; notifikasi app lain dibuang tanpa dibuka. Hasil bacaan masuk kotak \"Perlu dicek\" — tidak ada yang tersimpan sebagai transaksi sebelum Anda konfirmasi. Teks notifikasi disimpan terenkripsi di perangkat dan dihapus begitu transaksi dikonfirmasi atau diabaikan. Tidak ada yang dikirim ke internet.</string>
+    <string name="automation_active">Aktif</string>
+    <string name="automation_grant">Izinkan akses notifikasi</string>
+    <string name="automation_grant_hint">Anda akan dibawa ke Pengaturan. Aktifkan Wrathful, lalu kembali ke sini.</string>
+    <string name="automation_sources">App yang dibaca</string>
+    <string name="automation_sources_empty">Belum ada. Tambahkan app bank atau e-wallet Anda.</string>
+    <string name="automation_add_app">Tambah app</string>
+    <string name="automation_no_apps">Tidak ada app lain yang bisa ditambahkan.</string>
+    <string name="automation_known">Dikenali</string>
+    <string name="automation_remove_app">Hapus %1$s dari daftar</string>
+    <string name="automation_default_card">Kartu default</string>
+    <string name="automation_no_default_card">Tidak ada (tunai/rekening)</string>
+    <string name="automation_default_card_hint">Dipakai untuk pengeluaran kalau 4 digit kartu tidak tertulis di notifikasi.</string>
+    <string name="automation_tools">Alat</string>
+    <string name="automation_inbox_desc">Transaksi yang terbaca dan menunggu konfirmasi.</string>
+    <string name="automation_patterns_note">Pola bacaan dibuat dari format umum notifikasi bank dan e-wallet Indonesia, belum dari contoh asli. Kalau ada yang salah baca, coba teksnya di \"Uji pengurai\".</string>
+
+    <!-- Kotak konfirmasi -->
+    <string name="inbox_title">Perlu dicek</string>
+    <string name="inbox_empty_title">Tidak ada yang perlu dicek</string>
+    <string name="inbox_empty_body">Transaksi dari notifikasi bank akan muncul di sini untuk Anda konfirmasi.</string>
+    <string name="inbox_filter_all">Semua</string>
+    <string name="inbox_filter_ready">Siap</string>
+    <string name="inbox_filter_check">Perlu dicek</string>
+    <string name="inbox_filter_empty">Tidak ada transaksi di filter ini.</string>
+    <plurals name="inbox_save_ready">
+        <item quantity="other">Simpan %1$d yang siap</item>
+    </plurals>
+    <plurals name="inbox_saved">
+        <item quantity="other">%1$d transaksi disimpan</item>
+    </plurals>
+    <string name="inbox_dismissed">Transaksi diabaikan</string>
+    <string name="inbox_dismiss">Abaikan</string>
+    <string name="inbox_no_merchant">Merchant tidak terbaca</string>
+    <string name="inbox_badge_ready">Siap</string>
+    <string name="inbox_badge_check">Cek bacaan</string>
+    <string name="inbox_badge_duplicate">Mungkin duplikat</string>
+    <string name="inbox_badge_category">Pilih kategori</string>
+    <string name="inbox_pick_category">Belum dipilih</string>
+    <string name="inbox_show_raw">Lihat teks notifikasi</string>
+    <string name="inbox_hide_raw">Sembunyikan teks</string>
+    <string name="inbox_privacy_note">Teks notifikasi dihapus setelah transaksi disimpan atau diabaikan.</string>
+    <plurals name="pending_strip">
+        <item quantity="other">%1$d transaksi dari notifikasi perlu dicek</item>
+    </plurals>
+
+    <!-- Uji pengurai -->
+    <string name="parser_test_title">Uji pengurai</string>
+    <string name="parser_test_desc">Tempel teks notifikasi asli untuk melihat apa yang terbaca.</string>
+    <string name="parser_test_intro">Tempel judul dan isi notifikasi bank Anda. Tidak ada yang disimpan dari layar ini.</string>
+    <string name="parser_test_field_title">Judul notifikasi (opsional)</string>
+    <string name="parser_test_field_text">Isi notifikasi</string>
+    <string name="parser_ignored">Diabaikan — tidak akan masuk kotak konfirmasi</string>
+    <string name="parser_reason_otp">Berisi kode OTP/verifikasi.</string>
+    <string name="parser_reason_failed">Transaksi gagal atau ditolak.</string>
+    <string name="parser_reason_promo">Terlihat seperti promo, bukan transaksi.</string>
+    <string name="parser_reason_no_amount">Tidak ada nominal (Rp/IDR) yang terbaca.</string>
+    <string name="parser_reason_balance">Hanya berisi info saldo.</string>
+    <string name="parser_read_ok">Terbaca — akan masuk kotak konfirmasi</string>
+    <string name="parser_read_check">Terbaca, tapi perlu dicek (jenis atau merchant kurang jelas)</string>
+    <string name="parser_type">Jenis</string>
+    <string name="parser_merchant">Merchant</string>
+    <string name="parser_card">Kartu</string>
+
+    <!-- Notifikasi -->
+    <string name="notif_channel_automation">Transaksi perlu dicek</string>
+    <plurals name="notif_pending_title">
+        <item quantity="other">%1$d transaksi perlu dicek</item>
+    </plurals>
+    <string name="notif_pending_body">Ketuk untuk konfirmasi sebelum disimpan.</string>
+</resources>
