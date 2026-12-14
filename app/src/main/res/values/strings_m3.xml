@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Onboarding -->
+    <string name="onb_welcome_title">Uangmu, dalam satu pandangan.</string>
+    <string name="onb_welcome_body">Kartu, belanja, tagihan, dan aset — tercatat di HP ini, terkunci, dan tidak dikirim ke mana pun.</string>
+    <string name="onb_start">Mulai</string>
+    <string name="onb_try_demo">Coba dulu dengan data contoh</string>
+    <string name="onb_private_note">Tidak perlu akun. Semua bisa diubah nanti di tab Akun.</string>
+    <string name="onb_basics_title">Dua hal dasar</string>
+    <string name="onb_basics_body">Mata uang untuk semua nominal, dan warna yang kamu suka.</string>
+    <string name="onb_currency_help">Pilih dengan teliti: setelah ada data, mata uang utama tidak bisa diganti.</string>
+    <string name="onb_next">Lanjut</string>
+    <string name="onb_first_title">Mulai dari satu hal</string>
+    <string name="onb_first_body">Tidak perlu mengisi semuanya sekarang. Pilih satu yang paling berguna untukmu.</string>
+    <string name="onb_first_txn">Transaksi hari ini</string>
+    <string name="onb_first_txn_desc">Catat satu pengeluaran atau pemasukan</string>
+    <string name="onb_first_asset">Tabungan atau aset</string>
+    <string name="onb_first_asset_desc">Titik awal kekayaan bersihmu</string>
+    <string name="onb_first_card">Kartu kredit atau debit</string>
+    <string name="onb_first_card_desc">Pantau limit dan tanggal tagihan</string>
+    <string name="onb_later">Nanti saja</string>
+    <string name="demo_preparing">Menyiapkan data contoh…</string>
+
+    <!-- Demo -->
+    <string name="demo_banner">Ini data contoh — keluar lewat tab Akun</string>
+    <string name="demo_active_title">Mode demo aktif</string>
+    <string name="demo_active_body">Semua angka di app ini adalah data contoh. Hapus kapan saja untuk mulai mencatat milikmu sendiri.</string>
+    <string name="demo_exit">Hapus data contoh &amp; mulai</string>
+    <string name="demo_exit_title">Hapus semua data contoh?</string>
+    <string name="demo_exit_body">Semua kartu, transaksi, tagihan, budget, dan aset contoh dihapus permanen, lalu kamu kembali ke layar awal.</string>
+
+    <!-- Kunci -->
+    <string name="app_lock">Kunci app</string>
+    <string name="app_lock_desc">Minta sidik jari, wajah, atau PIN perangkat saat app dibuka atau ditinggal lebih dari 30 detik.</string>
+    <string name="app_lock_unavailable">Atur kunci layar perangkat (PIN, pola, atau biometrik) dulu untuk memakai fitur ini.</string>
+    <string name="lock_confirm_title">Konfirmasi untuk mengubah kunci app</string>
+    <string name="lock_prompt_title">Buka Wrathful</string>
+    <string name="lock_title">Wrathful terkunci</string>
+    <string name="lock_body">Pakai sidik jari, wajah, atau PIN perangkat untuk melanjutkan.</string>
+    <string name="lock_failed">Belum berhasil. Coba lagi, atau pakai PIN perangkat.</string>
+    <string name="lock_unlock">Buka kunci</string>
+
+    <!-- Akun -->
+    <string name="account_general">Umum</string>
+    <string name="main_currency">Mata uang utama</string>
+    <string name="currency_help">Dipakai untuk semua nominal baru.</string>
+    <string name="currency_locked">Tidak bisa diganti setelah ada data — nominal lama akan terbaca salah.</string>
+    <string name="account_start_tab">Halaman pembuka</string>
+    <string name="account_data">Data</string>
+    <string name="account_encrypted_note">Database dienkripsi dengan kunci yang tersimpan di Android Keystore perangkat ini.</string>
+    <string name="export_csv">Ekspor transaksi (CSV)</string>
+    <string name="export_csv_desc">Semua transaksi Belanja, bisa dibuka di spreadsheet.</string>
+    <string name="import_csv">Impor transaksi (CSV)</string>
+    <string name="import_csv_desc">Kolom: date, type, category, amount, currency, description, paid_with.</string>
+
+    <!-- Impor/ekspor -->
+    <plurals name="export_done">
+        <item quantity="other">%1$d transaksi diekspor</item>
+    </plurals>
+    <plurals name="import_done">
+        <item quantity="other">%1$d transaksi diimpor</item>
+    </plurals>
+    <plurals name="import_ready">
+        <item quantity="other">%1$d transaksi siap diimpor.</item>
+    </plurals>
+    <plurals name="import_skipped">
+        <item quantity="other">%1$d baris dilewati:</item>
+    </plurals>
+    <string name="import_preview_title">Pratinjau impor</string>
+    <string name="import_line_error">Baris %1$d: %2$s</string>
+    <string name="import_note">Transaksi yang sudah ada tidak diubah. Kolom paid_with dicocokkan dengan nama bank kartumu; yang tidak cocok dicatat sebagai tunai/transfer.</string>
+    <string name="import_confirm">Impor</string>
+    <string name="import_err_date">tanggal tidak valid (pakai YYYY-MM-DD)</string>
+    <string name="import_err_type">jenis harus expense atau income</string>
+    <string name="import_err_amount">nominal tidak valid</string>
+    <string name="import_err_currency">mata uang berbeda dari mata uang utama</string>
+    <string name="import_err_columns">kolom kurang</string>
+    <string name="import_too_large">Berkas lebih dari 2 MB. Pecah jadi beberapa berkas.</string>
+    <string name="import_too_many">Lebih dari 5.000 baris. Pecah jadi beberapa berkas.</string>
+    <string name="import_empty">Berkas tidak berisi transaksi.</string>
+    <string name="file_unreadable">Berkas tidak bisa dibaca atau ditulis.</string>
+</resources>
