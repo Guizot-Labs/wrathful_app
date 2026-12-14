@@ -1,6 +1,22 @@
 package com.rinaldi.wrathful.core.designsystem.component
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.res.stringResource
+import com.rinaldi.wrathful.R
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -51,6 +67,90 @@ fun PageTitle(text: String, modifier: Modifier = Modifier, trailing: (@Composabl
                 .weight(1f)
                 .semantics { heading() },
         )
+        trailing?.invoke()
+    }
+}
+
+/**
+ * Judul halaman untuk layar yang dibuka di atas bagian (Pengaturan, Budget): tombol kembali bulat
+ * di kiri atas, judul besar di bawahnya — sama ritmenya dengan [PageTitle].
+ */
+@Composable
+fun BackPageTitle(text: String, onBack: () -> Unit, modifier: Modifier = Modifier, trailing: (@Composable () -> Unit)? = null) {
+    val colors = WrathfulTheme.colors
+    Column(modifier.fillMaxWidth().padding(top = Spacing.md)) {
+        Box(
+            Modifier
+                .size(44.dp)
+                .clip(CircleShape)
+                .background(colors.surfaceHigh)
+                .clickable(role = Role.Button, onClick = onBack),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                Icons.AutoMirrored.Filled.ArrowBack,
+                stringResource(R.string.back),
+                tint = colors.textPrimary,
+                modifier = Modifier.size(22.dp),
+            )
+        }
+        PageTitle(text, trailing = trailing)
+    }
+}
+
+/**
+ * Judul halaman yang sekaligus pemilih sub-halaman (judul + ▾ → menu). Dipakai bagian yang punya
+ * beberapa tampilan (mis. Tagihan ▾ KPR / Cicilan / Piutang / Utang).
+ */
+@Composable
+fun <T> DropdownPageTitle(
+    options: List<T>,
+    selected: T,
+    optionLabel: @Composable (T) -> String,
+    optionIcon: (T) -> ImageVector?,
+    onSelect: (T) -> Unit,
+    modifier: Modifier = Modifier,
+    trailing: (@Composable () -> Unit)? = null,
+) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    val colors = WrathfulTheme.colors
+    val label = optionLabel(selected)
+    Row(
+        modifier
+            .fillMaxWidth()
+            .padding(top = Spacing.lg, bottom = Spacing.md),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.weight(1f)) {
+            Row(
+                Modifier
+                    .clip(Shapes.iconTile)
+                    .clickable(role = Role.DropdownList, onClickLabel = label) { open = true }
+                    .semantics { heading() },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(label, style = WrathfulTheme.type.pageTitle, color = colors.textPrimary, maxLines = 1)
+                Icon(
+                    Icons.Filled.KeyboardArrowDown, null,
+                    tint = colors.textSecondary, modifier = Modifier.padding(start = Spacing.xs).size(28.dp),
+                )
+            }
+            DropdownMenu(
+                expanded = open,
+                onDismissRequest = { open = false },
+                shape = Shapes.card,
+                containerColor = colors.surfaceAlt,
+            ) {
+                options.forEach { option ->
+                    DropdownMenuItem(
+                        text = { Text(optionLabel(option), style = WrathfulTheme.type.rowTitle) },
+                        leadingIcon = optionIcon(option)?.let { icon -> { Icon(icon, null, tint = colors.textSecondary) } },
+                        trailingIcon = if (option == selected) ({ Icon(Icons.Filled.Check, null, tint = colors.textPrimary) }) else null,
+                        onClick = { open = false; if (option != selected) onSelect(option) },
+                    )
+                }
+            }
+        }
         trailing?.invoke()
     }
 }
