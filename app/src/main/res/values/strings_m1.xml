@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Umum -->
+    <string name="save">Simpan</string>
+    <string name="delete">Hapus</string>
+    <string name="cancel">Batal</string>
+    <string name="ok">OK</string>
+    <string name="back">Kembali</string>
+    <string name="edit">Ubah</string>
+    <string name="today">Hari ini</string>
+    <string name="yesterday">Kemarin</string>
+    <string name="field_required">Wajib diisi</string>
+    <string name="field_amount">Nominal</string>
+    <string name="field_amount_invalid">Masukkan nominal lebih dari 0</string>
+    <string name="field_name">Nama</string>
+    <string name="field_notes">Catatan (opsional)</string>
+    <string name="field_description">Keterangan (opsional)</string>
+    <string name="field_date">Tanggal</string>
+    <string name="field_category">Kategori</string>
+    <string name="day_none">Tidak diatur</string>
+    <string name="day_n">Tanggal %1$d</string>
+    <string name="day_n_end_hint">Kalau bulannya lebih pendek, dipakai hari terakhir bulan itu.</string>
+
+    <!-- Kategori -->
+    <string name="cat_food">Makan &amp; minum</string>
+    <string name="cat_groceries">Belanja dapur</string>
+    <string name="cat_transport">Transportasi</string>
+    <string name="cat_shopping">Belanja</string>
+    <string name="cat_utilities">Listrik, air &amp; internet</string>
+    <string name="cat_subscriptions">Langganan</string>
+    <string name="cat_entertainment">Hiburan</string>
+    <string name="cat_health">Kesehatan</string>
+    <string name="cat_education">Pendidikan</string>
+    <string name="cat_travel">Perjalanan</string>
+    <string name="cat_family">Keluarga</string>
+    <string name="cat_housing">Rumah</string>
+    <string name="cat_other_expense">Lainnya</string>
+    <string name="cat_salary">Gaji</string>
+    <string name="cat_bonus">Bonus</string>
+    <string name="cat_investment_income">Hasil investasi</string>
+    <string name="cat_gift">Hadiah</string>
+    <string name="cat_other_income">Pemasukan lain</string>
+
+    <!-- Kategori aset -->
+    <string name="asset_cash">Uang tunai</string>
+    <string name="asset_savings">Tabungan</string>
+    <string name="asset_deposit">Deposito</string>
+    <string name="asset_stocks">Saham</string>
+    <string name="asset_mutual_funds">Reksa dana</string>
+    <string name="asset_bonds">Obligasi</string>
+    <string name="asset_crypto">Kripto</string>
+    <string name="asset_gold">Emas</string>
+    <string name="asset_property">Properti</string>
+    <string name="asset_vehicle">Kendaraan</string>
+    <string name="asset_other">Lainnya</string>
+
+    <!-- Kartu -->
+    <string name="card_type_credit">Kredit</string>
+    <string name="card_type_debit">Debit</string>
+    <string name="card_type_paylater">Paylater</string>
+    <string name="card_txn_purchase">Pembelian</string>
+    <string name="card_txn_payment">Pembayaran</string>
+    <string name="card_txn_refund">Refund</string>
+    <string name="card_txn_fee">Biaya</string>
+    <string name="card_txn_interest">Bunga</string>
+    <string name="theme_midnight">Biru malam</string>
+    <string name="theme_ocean">Samudra</string>
+    <string name="theme_forest">Hutan</string>
+    <string name="theme_sunset">Senja</string>
+    <string name="theme_rose">Mawar</string>
+    <string name="theme_plum">Plum</string>
+    <string name="theme_graphite">Grafit</string>
+    <string name="theme_gold">Emas</string>
+
+    <string name="card_form_new">Kartu baru</string>
+    <string name="card_form_edit">Ubah kartu</string>
+    <string name="card_type">Jenis kartu</string>
+    <string name="card_bank">Bank atau penerbit</string>
+    <string name="card_product">Nama produk (opsional)</string>
+    <string name="card_last4">4 digit terakhir (opsional)</string>
+    <string name="card_last4_invalid">Isi tepat 4 angka</string>
+    <string name="card_limit">Limit total</string>
+    <string name="card_opening_used">Limit terpakai saat ini (opsional)</string>
+    <string name="card_opening_used_help">Isi kalau kartu ini sudah punya pemakaian sebelum dicatat di sini.</string>
+    <string name="card_statement_day">Tanggal cetak tagihan</string>
+    <string name="card_due_day">Tanggal jatuh tempo</string>
+    <string name="card_theme">Warna kartu</string>
+    <string name="card_group">Limit bersama</string>
+    <string name="card_group_none">Tidak ikut grup</string>
+    <string name="card_group_new">Buat grup baru…</string>
+    <string name="card_group_help">Beberapa kartu dari penerbit yang sama bisa berbagi satu plafon. Sisa limitnya dihitung dari total grup.</string>
+    <string name="group_dialog_title">Grup limit bersama</string>
+    <string name="group_name">Nama grup</string>
+    <string name="group_limit">Limit grup</string>
+    <string name="card_sensitive_note">Nomor kartu lengkap dan CVV tidak diperlukan — jangan simpan di sini.</string>
+    <string name="card_debit_note">Kartu debit memotong saldo rekening langsung, jadi tidak punya limit atau tanggal tagihan.</string>
+
+    <string name="card_available">Sisa limit</string>
+    <string name="card_used">Terpakai</string>
+    <string name="card_of_limit">dari %1$s</string>
+    <string name="card_used_pct">%1$d%% terpakai</string>
+    <string name="card_over_limit">Melewati limit</string>
+    <string name="card_group_remaining">Sisa grup \"%1$s\": %2$s</string>
+    <string name="card_statement_due">Cetak tgl %1$d · jatuh tempo tgl %2$d</string>
+    <string name="card_due_only">Jatuh tempo tgl %1$d</string>
+    <string name="card_record_payment">Catat pembayaran</string>
+    <string name="card_payment_title">Bayar tagihan kartu</string>
+    <string name="card_payment_help">Pembayaran mengurangi limit terpakai dan tidak dihitung sebagai belanja.</string>
+    <string name="card_transactions">Transaksi kartu</string>
+    <string name="card_no_transactions">Belum ada transaksi di kartu ini.</string>
+    <string name="card_opening_balance">Saldo awal</string>
+    <string name="card_delete_title">Hapus kartu ini?</string>
+    <string name="card_delete_body">Kartu beserta transaksi kartunya akan dihapus. Catatan di Belanja tetap ada tapi tidak lagi terhubung ke kartu ini, dan tagihan auto-debit dari kartu ini menjadi manual.</string>
+    <string name="txn_delete_title">Hapus transaksi kartu ini?</string>
+    <string name="txn_delete_body">Limit terpakai kartu akan dihitung ulang tanpa transaksi ini.</string>
+
+    <!-- Dompet -->
+    <string name="wallet_total_limit">Total limit %1$s · terpakai %2$s</string>
+    <string name="wallet_no_limit_cards">Hanya kartu debit — tidak ada limit untuk dipantau.</string>
+
+    <!-- Belanja -->
+    <string name="spending_income">Pemasukan</string>
+    <string name="spending_net">Selisih</string>
+    <string name="filter_all_categories">Semua kategori</string>
+    <string name="filter_all_cards">Semua metode</string>
+    <string name="filter_cash">Tunai / transfer</string>
+    <string name="spending_filtered_empty">Tidak ada transaksi yang cocok dengan filter ini.</string>
+    <string name="entry_form_new">Transaksi baru</string>
+    <string name="entry_form_edit">Ubah transaksi</string>
+    <string name="entry_type_expense">Pengeluaran</string>
+    <string name="entry_type_income">Pemasukan</string>
+    <string name="entry_paid_with">Dibayar dengan</string>
+    <string name="entry_paid_cash">Tunai / transfer</string>
+    <string name="entry_card_limit_note">Limit terpakai kartu ini akan bertambah otomatis.</string>
+    <string name="entry_delete_title">Hapus transaksi ini?</string>
+    <string name="entry_delete_body">Transaksi hilang dari daftar dan total bulan ini.</string>
+    <string name="entry_delete_body_card">Transaksi hilang dari daftar, dan limit terpakai %1$s ikut berkurang.</string>
+    <string name="entry_foreign_note">Dicatat dalam %1$s dengan kurs saat itu; kursnya tidak berubah saat diedit.</string>
+
+    <!-- Tagihan -->
+    <string name="bills_this_month">Tagihan bulan ini</string>
+    <string name="bill_form_new">Tagihan baru</string>
+    <string name="bill_form_edit">Ubah tagihan</string>
+    <string name="bill_frequency">Frekuensi</string>
+    <string name="bill_due_day">Tanggal jatuh tempo</string>
+    <string name="bill_due_weekday">Hari jatuh tempo</string>
+    <string name="bill_due_month">Bulan jatuh tempo</string>
+    <string name="bill_pay_with">Dibayar dengan</string>
+    <string name="bill_pay_manual">Bayar manual</string>
+    <string name="bill_auto_debit">Auto-debit</string>
+    <string name="bill_auto_debit_desc">Dipotong otomatis dari kartu yang dipilih.</string>
+    <string name="bill_delete_title">Hapus tagihan ini?</string>
+    <string name="bill_delete_body">Tagihan dan riwayat lunasnya akan dihapus. Transaksi yang sudah tercatat di Belanja tidak berubah.</string>
+    <string name="bill_next_due">Berikutnya %1$s</string>
+    <string name="freq_monthly">Bulanan</string>
+    <string name="freq_weekly">Mingguan</string>
+    <string name="freq_yearly">Tahunan</string>
+    <string name="due_today">Hari ini</string>
+    <string name="due_tomorrow">Besok</string>
+    <plurals name="due_in_days">
+        <item quantity="other">%1$d hari lagi</item>
+    </plurals>
+    <plurals name="bills_count">
+        <item quantity="other">%1$d tagihan aktif</item>
+    </plurals>
+
+    <!-- Aset -->
+    <string name="asset_form_new">Aset baru</string>
+    <string name="asset_form_edit">Ubah aset</string>
+    <string name="asset_value">Nilai saat ini</string>
+    <string name="asset_delete_title">Hapus aset ini?</string>
+    <string name="asset_delete_body">Kekayaan bersih langsung dihitung ulang tanpa aset ini.</string>
+    <string name="assets_total">Total aset</string>
+    <string name="assets_card_used">Limit kartu terpakai</string>
+    <plurals name="assets_count">
+        <item quantity="other">%1$d aset</item>
+    </plurals>
+</resources>
