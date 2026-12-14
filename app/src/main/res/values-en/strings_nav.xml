@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_sections">Switch section</string>
+    <string name="nav_current_section">Current section: %1$s. Tap to scroll to top</string>
+</resources>
