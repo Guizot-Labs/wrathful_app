@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="budget_title">Budget</string>
+    <string name="budget_set">Set budget</string>
+    <string name="budget_edit">Edit budget</string>
+    <string name="budget_empty_title">No budget for this period yet</string>
+    <string name="budget_empty_body">Set a cap per category. You\'ll see how much is safe to spend each day, and whether you\'re on pace.</string>
+    <string name="budget_copy_previous">Copy from last period</string>
+    <string name="budget_categories">Categories</string>
+    <string name="budget_unbudgeted">No budget yet</string>
+    <string name="budget_remaining">Left to spend</string>
+    <string name="budget_total">Budget</string>
+    <string name="budget_upcoming_bills">Upcoming bills</string>
+    <string name="budget_safe_to_spend">Safe to spend</string>
+    <string name="per_day">/ day</string>
+    <string name="budget_spent_pct">%1$d%% spent</string>
+    <string name="budget_spent_of">%1$s of %2$s</string>
+    <string name="budget_carry_in">+%1$s carried over</string>
+    <string name="budget_carry_out">−%1$s overspent last period</string>
+    <string name="budget_left_label">left</string>
+    <string name="budget_over_label">over</string>
+    <string name="budget_amount">Limit per period</string>
+    <string name="budget_rollover">Roll over to next period</string>
+    <string name="budget_rollover_desc">Leftover is added to, and overspending taken from, next period\'s budget.</string>
+    <string name="budget_note_cycle">Periods follow the cycle start day in Account.</string>
+    <string name="pace_on">On pace</string>
+    <string name="pace_ahead">Ahead of plan</string>
+    <string name="pace_over">Over budget</string>
+    <plurals name="days_left">
+        <item quantity="one">%1$d day left</item>
+        <item quantity="other">%1$d days left</item>
+    </plurals>
+
+    <string name="spending_total_short">Total</string>
+    <string name="spending_daily_avg">Daily average</string>
+    <string name="spending_vs_previous">vs last period</string>
+    <plurals name="txn_count">
+        <item quantity="one">%1$d transaction</item>
+        <item quantity="other">%1$d transactions</item>
+    </plurals>
+    <plurals name="over_days">
+        <item quantity="one">over %1$d day</item>
+        <item quantity="other">over %1$d days</item>
+    </plurals>
+    <plurals name="same_days">
+        <item quantity="one">same %1$d day</item>
+        <item quantity="other">same %1$d days</item>
+    </plurals>
+
+    <string name="bills_paid">Paid</string>
+    <string name="bills_paid_pct">%1$d%% paid</string>
+    <string name="bill_paid">Paid</string>
+    <string name="bill_mark_paid">Mark as paid</string>
+    <string name="bill_mark_unpaid">Mark as unpaid</string>
+    <plurals name="overdue_days">
+        <item quantity="one">%1$d day late</item>
+        <item quantity="other">%1$d days late</item>
+    </plurals>
+    <string name="reminders_title">Bill reminders</string>
+    <string name="reminders_desc">A notification at 9:00 the day before and on the due date.</string>
+
+    <string name="assets_allocation">Allocation</string>
+    <string name="assets_trend">Net worth trend</string>
+    <string name="assets_trend_desc">Net worth chart, %1$d data points</string>
+
+    <string name="account_budgeting">Budget &amp; reminders</string>
+    <string name="account_cycle_start">Budget cycle starts on</string>
+    <string name="account_cycle_calendar">Day 1 (calendar month)</string>
+    <string name="account_cycle_payday">Day %1$d (payday)</string>
+    <string name="account_cycle_help">Spending, budgets, and stats all follow this cycle.</string>
+
+    <string name="notif_channel_bills">Bill reminders</string>
+    <string name="notif_bill_due_today">%1$s is due today</string>
+    <string name="notif_bill_due_tomorrow">%1$s is due tomorrow</string>
+    <string name="action_mark_paid">Mark as paid</string>
+    <string name="action_snooze">Remind me later</string>
+</resources>

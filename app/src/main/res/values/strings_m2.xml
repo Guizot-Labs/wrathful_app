@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Budget -->
+    <string name="budget_title">Budget</string>
+    <string name="budget_set">Atur budget</string>
+    <string name="budget_edit">Ubah budget</string>
+    <string name="budget_empty_title">Belum ada budget di periode ini</string>
+    <string name="budget_empty_body">Tetapkan batas per kategori. Kamu akan lihat sisa yang aman dibelanjakan per hari, dan apakah belanjamu sesuai jalur.</string>
+    <string name="budget_copy_previous">Salin dari periode lalu</string>
+    <string name="budget_categories">Kategori</string>
+    <string name="budget_unbudgeted">Belum ada budget</string>
+    <string name="budget_remaining">Sisa budget</string>
+    <string name="budget_total">Budget</string>
+    <string name="budget_upcoming_bills">Tagihan mendatang</string>
+    <string name="budget_safe_to_spend">Aman dibelanjakan</string>
+    <string name="per_day">/ hari</string>
+    <string name="budget_spent_pct">%1$d%% terpakai</string>
+    <string name="budget_spent_of">%1$s dari %2$s</string>
+    <string name="budget_carry_in">+%1$s terbawa dari periode lalu</string>
+    <string name="budget_carry_out">−%1$s kelebihan periode lalu</string>
+    <string name="budget_left_label">sisa</string>
+    <string name="budget_over_label">melewati</string>
+    <string name="budget_amount">Batas per periode</string>
+    <string name="budget_rollover">Bawa sisa ke periode berikutnya</string>
+    <string name="budget_rollover_desc">Sisa ditambahkan, kelebihan dikurangkan dari budget periode berikutnya.</string>
+    <string name="budget_note_cycle">Periode mengikuti tanggal mulai siklus di Akun.</string>
+    <string name="pace_on">Sesuai jalur</string>
+    <string name="pace_ahead">Lebih cepat dari rencana</string>
+    <string name="pace_over">Melewati budget</string>
+    <plurals name="days_left">
+        <item quantity="other">%1$d hari lagi</item>
+    </plurals>
+
+    <!-- Belanja -->
+    <string name="spending_total_short">Total</string>
+    <string name="spending_daily_avg">Rata-rata harian</string>
+    <string name="spending_vs_previous">vs periode lalu</string>
+    <plurals name="txn_count">
+        <item quantity="other">%1$d transaksi</item>
+    </plurals>
+    <plurals name="over_days">
+        <item quantity="other">selama %1$d hari</item>
+    </plurals>
+    <plurals name="same_days">
+        <item quantity="other">%1$d hari yang sama</item>
+    </plurals>
+
+    <!-- Tagihan -->
+    <string name="bills_paid">Sudah dibayar</string>
+    <string name="bills_paid_pct">%1$d%% lunas</string>
+    <string name="bill_paid">Lunas</string>
+    <string name="bill_mark_paid">Tandai lunas</string>
+    <string name="bill_mark_unpaid">Batalkan lunas</string>
+    <plurals name="overdue_days">
+        <item quantity="other">Terlambat %1$d hari</item>
+    </plurals>
+    <string name="reminders_title">Pengingat tagihan</string>
+    <string name="reminders_desc">Notifikasi pukul 09.00 sehari sebelum dan saat jatuh tempo.</string>
+
+    <!-- Aset -->
+    <string name="assets_allocation">Alokasi</string>
+    <string name="assets_trend">Tren kekayaan bersih</string>
+    <string name="assets_trend_desc">Grafik kekayaan bersih, %1$d titik data</string>
+
+    <!-- Akun -->
+    <string name="account_budgeting">Budget &amp; pengingat</string>
+    <string name="account_cycle_start">Siklus budget dimulai</string>
+    <string name="account_cycle_calendar">Tanggal 1 (bulan kalender)</string>
+    <string name="account_cycle_payday">Tanggal %1$d (gajian)</string>
+    <string name="account_cycle_help">Belanja, budget, dan statistik mengikuti siklus ini.</string>
+
+    <!-- Notifikasi -->
+    <string name="notif_channel_bills">Pengingat tagihan</string>
+    <string name="notif_bill_due_today">%1$s jatuh tempo hari ini</string>
+    <string name="notif_bill_due_tomorrow">%1$s jatuh tempo besok</string>
+    <string name="action_mark_paid">Tandai lunas</string>
+    <string name="action_snooze">Ingatkan nanti</string>
+</resources>
