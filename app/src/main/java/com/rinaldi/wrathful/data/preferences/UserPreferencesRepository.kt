@@ -34,7 +34,12 @@ data class UserPreferences(
     /** Kunci app dengan biometrik/kunci layar perangkat. */
     val appLock: Boolean = false,
     /** Tab yang dibuka saat app dijalankan (key [com.rinaldi.wrathful.ui.TopLevelDestination]). */
-    val startTab: String = "wallet",
+    val startTab: String = "overview",
+    /**
+     * Urutan & visibilitas tile Ringkasan: key tile berurutan, yang tersembunyi diawali "-".
+     * Kosong = bawaan (semua tampil, urutan default).
+     */
+    val overviewTiles: List<String> = emptyList(),
 )
 
 @Singleton
@@ -54,7 +59,8 @@ class UserPreferencesRepository @Inject constructor(
                 onboardingDone = p[Keys.ONBOARDING_DONE] ?: false,
                 demoMode = p[Keys.DEMO_MODE] ?: false,
                 appLock = p[Keys.APP_LOCK] ?: false,
-                startTab = p[Keys.START_TAB] ?: "wallet",
+                startTab = p[Keys.START_TAB] ?: "overview",
+                overviewTiles = p[Keys.OVERVIEW_TILES]?.split(',')?.filter { it.isNotBlank() }.orEmpty(),
             )
         }
 
@@ -68,6 +74,7 @@ class UserPreferencesRepository @Inject constructor(
     suspend fun setDemoMode(demo: Boolean) = dataStore.edit { it[Keys.DEMO_MODE] = demo }
     suspend fun setAppLock(enabled: Boolean) = dataStore.edit { it[Keys.APP_LOCK] = enabled }
     suspend fun setStartTab(key: String) = dataStore.edit { it[Keys.START_TAB] = key }
+    suspend fun setOverviewTiles(keys: List<String>) = dataStore.edit { it[Keys.OVERVIEW_TILES] = keys.joinToString(",") }
 
     private object Keys {
         val THEME = stringPreferencesKey("theme_mode")
@@ -80,5 +87,6 @@ class UserPreferencesRepository @Inject constructor(
         val DEMO_MODE = booleanPreferencesKey("demo_mode")
         val APP_LOCK = booleanPreferencesKey("app_lock")
         val START_TAB = stringPreferencesKey("start_tab")
+        val OVERVIEW_TILES = stringPreferencesKey("overview_tiles")
     }
 }

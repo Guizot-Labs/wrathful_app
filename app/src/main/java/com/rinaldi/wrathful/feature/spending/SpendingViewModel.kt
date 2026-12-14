@@ -43,7 +43,34 @@ data class EntryRow(
     val cardName: String?,
 )
 
-data class DayGroup(val date: LocalDate, val net: Long, val rows: List<EntryRow>)
+/** Kelompok daftar: per tanggal ([date]) atau per kategori ([category]); [total] = jumlah baris. */
+data class ListGroup(val date: LocalDate?, val category: Category?, val total: Long, val rows: List<EntryRow>)
+
+enum class GroupBy { Date, Category }
+
+enum class SortOrder { Newest, Oldest, Largest, Smallest }
+
+/** Urutan baris dan kelompok sesuai pilihan di menu filter Belanja (fungsi murni, dites). */
+fun groupEntries(rows: List<EntryRow>, groupBy: GroupBy, sort: SortOrder): List<ListGroup> {
+    val rowOrder: Comparator<EntryRow> = when (sort) {
+        SortOrder.Newest -> compareByDescending<EntryRow> { it.entry.occurredOn }.thenByDescending { it.entry.createdAt }
+        SortOrder.Oldest -> compareBy<EntryRow> { it.entry.occurredOn }.thenBy { it.entry.createdAt }
+        SortOrder.Largest -> compareByDescending { it.amountMain }
+        SortOrder.Smallest -> compareBy { it.amountMain }
+    }
+    return when (groupBy) {
+        GroupBy.Date -> {
+            val groups = rows.groupBy { it.entry.occurredOn }
+                .map { (date, r) -> ListGroup(date, null, r.sumOf { it.amountMain }, r.sortedWith(rowOrder)) }
+            if (sort == SortOrder.Oldest) groups.sortedBy { it.date } else groups.sortedByDescending { it.date }
+        }
+        GroupBy.Category -> {
+            val groups = rows.groupBy { it.category }
+                .map { (cat, r) -> ListGroup(null, cat, r.sumOf { it.amountMain }, r.sortedWith(rowOrder)) }
+            if (sort == SortOrder.Smallest) groups.sortedBy { it.total } else groups.sortedByDescending { it.total }
+        }
+    }
+}
 
 data class SpendingStatsUi(
     val todayTotal: Long,
@@ -59,18 +86,26 @@ data class SpendingState(
     val startDay: Int,
     val canGoNext: Boolean,
     val isCurrent: Boolean,
+    /** 0 = periode berjalan; dipakai menu periode untuk menandai pilihan. */
+    val monthsAgo: Int,
+    /** Bulan periode berjalan (titik acuan daftar bulan di menu periode). */
+    val currentMonth: YearMonth,
     val totalExpense: Long,
     val totalIncome: Long,
     val byCategory: List<Pair<Category, Long>>,
     val stats: SpendingStatsUi,
-    val days: List<DayGroup>,
+    /** Jenis yang ditampilkan di daftar & hero (pengeluaran atau pemasukan). */
+    val flow: EntryType,
+    val groupBy: GroupBy,
+    val sort: SortOrder,
+    val groups: List<ListGroup>,
     val categoryFilter: String?,
     val methodFilter: String?,
     val cards: List<CreditLineEntity>,
     val hasAnyInPeriod: Boolean,
 )
 
-private data class Window(val current: Period, val previous: Period, val startDay: Int, val canGoNext: Boolean)
+private data class Window(val current: Period, val previous: Period, val startDay: Int, val canGoNext: Boolean, val monthsAgo: Int, val currentMonth: YearMonth)
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
@@ -94,21 +129,29 @@ class SpendingViewModel @Inject constructor(
     private val offset = MutableStateFlow(0L)
     private val categoryFilter = MutableStateFlow<String?>(null)
     private val methodFilter = MutableStateFlow<String?>(null)
+    private val flow = MutableStateFlow(EntryType.Expense)
+    private val groupBy = MutableStateFlow(GroupBy.Date)
+    private val sort = MutableStateFlow(SortOrder.Newest)
+    private val listView = combine(flow, groupBy, sort) { f, g, s -> Triple(f, g, s) }
 
     /** Periode mengikuti siklus budget (aturan bisnis #1): semua agregat memakai tanggal gajian yang sama. */
     private val window = combine(preferences.preferences, offset) { prefs, off ->
         val day = prefs.budgetStartDay
         val currentMonth = YearMonth.from(BudgetCycle.periodContaining(LocalDate.now(clock), day).start)
         val month = currentMonth.plusMonths(off)
-        Window(BudgetCycle.periodStartingIn(month, day), BudgetCycle.periodStartingIn(month.minusMonths(1), day), day, off < 0)
+        Window(BudgetCycle.periodStartingIn(month, day), BudgetCycle.periodStartingIn(month.minusMonths(1), day), day, off < 0, (-off).toInt(), currentMonth)
     }.distinctUntilChanged()
 
     private val entries = window.flatMapLatest { w -> spending.observe(Period(w.previous.start, w.current.endInclusive)) }
-    private val filters = combine(categoryFilter, methodFilter) { c, m -> c to m }
+    private val filters = combine(categoryFilter, methodFilter, listView) { c, m, v -> Filters(c, m, v.first, v.second, v.third) }
+
+    private data class Filters(val category: String?, val method: String?, val flow: EntryType, val groupBy: GroupBy, val sort: SortOrder)
 
     val state: StateFlow<SpendingState?> = combine(
         window, entries, cards.wallet, preferences.preferences, filters,
-    ) { w, all, wallet, prefs, (catFilter, methodFilter) ->
+    ) { w, all, wallet, prefs, f ->
+        val catFilter = f.category
+        val methodFilter = f.method
         val main = prefs.mainCurrency
         val today = LocalDate.now(clock)
         val cardList = wallet.cards.map { it.card }
@@ -140,6 +183,8 @@ class SpendingViewModel @Inject constructor(
             startDay = w.startDay,
             canGoNext = w.canGoNext,
             isCurrent = isCurrent,
+            monthsAgo = w.monthsAgo,
+            currentMonth = w.currentMonth,
             totalExpense = expense,
             totalIncome = income,
             byCategory = expenses.groupBy { it.category }.map { (c, r) -> c to r.sumOf { it.amountMain } }.sortedByDescending { it.second },
@@ -150,11 +195,10 @@ class SpendingViewModel @Inject constructor(
                 elapsedDays = elapsedDays,
                 changePercent = SpendingStats.changePercent(expense, prevSameDays),
             ),
-            days = rows.groupBy { it.entry.occurredOn }
-                .toSortedMap(compareByDescending { it })
-                .map { (date, dayRows) ->
-                    DayGroup(date, dayRows.sumOf { if (it.entry.type == EntryType.Income) it.amountMain else -it.amountMain }, dayRows)
-                },
+            flow = f.flow,
+            groupBy = f.groupBy,
+            sort = f.sort,
+            groups = groupEntries(rows.filter { it.entry.type == f.flow }, f.groupBy, f.sort),
             categoryFilter = catFilter,
             methodFilter = methodFilter,
             cards = cardList,
@@ -166,4 +210,9 @@ class SpendingViewModel @Inject constructor(
     fun nextMonth() { if (offset.value < 0) offset.value += 1 }
     fun setCategoryFilter(key: String?) { categoryFilter.value = key }
     fun setMethodFilter(key: String?) { methodFilter.value = key }
+    fun setFlow(type: EntryType) { flow.value = type }
+    fun setGroupBy(value: GroupBy) { groupBy.value = value }
+    fun setSort(value: SortOrder) { sort.value = value }
+    /** Lompat ke periode [monthsAgo] bulan sebelum periode berjalan (0 = sekarang). */
+    fun goToOffset(monthsAgo: Int) { offset.value = -monthsAgo.toLong().coerceAtLeast(0) }
 }

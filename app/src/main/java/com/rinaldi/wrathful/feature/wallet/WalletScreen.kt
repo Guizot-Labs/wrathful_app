@@ -32,6 +32,7 @@ import com.rinaldi.wrathful.core.designsystem.component.StatusPill
 import com.rinaldi.wrathful.core.designsystem.theme.Shapes
 import com.rinaldi.wrathful.core.designsystem.theme.Spacing
 import com.rinaldi.wrathful.core.designsystem.theme.WrathfulTheme
+import com.rinaldi.wrathful.core.model.CardType
 import com.rinaldi.wrathful.core.ui.money
 import com.rinaldi.wrathful.data.repository.CardRepository
 import com.rinaldi.wrathful.data.repository.CardWithBalance
@@ -53,15 +54,38 @@ class WalletViewModel @Inject constructor(repository: CardRepository) : ViewMode
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 }
 
+/**
+ * [type] = sub-halaman Kredit/Debit/Paylater (null = semua kartu). Ringkasan limit hanya di
+ * "semua", karena limit bersama tidak bisa dibagi per jenis kartu dengan jujur.
+ */
 @Composable
-fun WalletScreen(innerPadding: PaddingValues, actions: ShellActions, viewModel: WalletViewModel = hiltViewModel()) {
+fun WalletScreen(
+    innerPadding: PaddingValues,
+    actions: ShellActions,
+    type: CardType? = null,
+    header: @Composable () -> Unit = { PageTitle(stringResource(R.string.wallet_title)) },
+    viewModel: WalletViewModel = hiltViewModel(),
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val wallet = state
 
     TabContent(innerPadding) {
-        item { PageTitle(stringResource(R.string.wallet_title)) }
+        item { header() }
         if (wallet == null) return@TabContent
+        val cards = if (type == null) wallet.cards else wallet.cards.filter { it.card.type == type }
 
+        if (type != null && cards.isEmpty() && wallet.cards.isNotEmpty()) {
+            item {
+                EmptyState(
+                    icon = Icons.Outlined.CreditCard,
+                    title = stringResource(R.string.wallet_type_empty),
+                    body = stringResource(R.string.wallet_type_empty_body),
+                    actionLabel = stringResource(R.string.wallet_empty_action),
+                    onAction = { actions.onAdd(AddAction.Card) },
+                )
+            }
+            return@TabContent
+        }
         if (wallet.cards.isEmpty()) {
             item {
                 EmptyState(
@@ -75,7 +99,7 @@ fun WalletScreen(innerPadding: PaddingValues, actions: ShellActions, viewModel: 
             return@TabContent
         }
 
-        item {
+        if (type == null) item {
             if (wallet.hasLimitCards) {
                 val usedFraction = if (wallet.totalLimit > 0) (wallet.totalUsed.toFloat() / wallet.totalLimit).coerceIn(0f, 1f) else 0f
                 HeroStatCard(
@@ -90,7 +114,7 @@ fun WalletScreen(innerPadding: PaddingValues, actions: ShellActions, viewModel: 
                 Text(stringResource(R.string.wallet_no_limit_cards), style = WrathfulTheme.type.caption, color = WrathfulTheme.colors.textSecondary)
             }
         }
-        items(wallet.cards, key = { it.card.id }) { item ->
+        items(cards, key = { it.card.id }) { item ->
             WalletCardItem(item, onClick = { actions.navigate(CardDetailKey(item.card.id)) })
         }
     }

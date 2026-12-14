@@ -16,9 +16,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Science
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -41,14 +39,7 @@ fun TabContent(
 ) {
     val padding = innerPadding.withFabClearance()
     val demo = LocalDemoMode.current
-    val listState = rememberLazyListState()
-    // Tombol kiri navigasi mengambang = "ke atas" untuk bagian yang sedang tampil.
-    val scrollToTop = LocalScrollToTop.current
-    LaunchedEffect(scrollToTop, listState) {
-        scrollToTop.collect { listState.animateScrollToItem(0) }
-    }
     LazyColumn(
-        state = listState,
         modifier = modifier
             .fillMaxSize()
             .padding(top = padding.calculateTopPadding()),

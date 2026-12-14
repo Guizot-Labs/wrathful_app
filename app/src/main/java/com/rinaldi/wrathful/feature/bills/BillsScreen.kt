@@ -58,7 +58,8 @@ import com.rinaldi.wrathful.domain.BillMonthStatus
 import com.rinaldi.wrathful.domain.BillSchedule
 import com.rinaldi.wrathful.domain.BudgetMath
 import com.rinaldi.wrathful.ui.AddAction
-import com.rinaldi.wrathful.ui.TopLevelDestination
+import com.rinaldi.wrathful.ui.BillsKey
+import com.rinaldi.wrathful.ui.BillsSub
 import com.rinaldi.wrathful.core.designsystem.component.ListRow
 import com.rinaldi.wrathful.core.designsystem.component.SectionHeader
 import com.rinaldi.wrathful.core.designsystem.theme.CategoryPalette
@@ -136,12 +137,17 @@ class BillsViewModel @Inject constructor(
 }
 
 @Composable
-fun BillsScreen(innerPadding: PaddingValues, actions: ShellActions, viewModel: BillsViewModel = hiltViewModel()) {
+fun BillsScreen(
+    innerPadding: PaddingValues,
+    actions: ShellActions,
+    header: @Composable () -> Unit = { PageTitle(stringResource(R.string.bills_title)) },
+    viewModel: BillsViewModel = hiltViewModel(),
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val s = state
     val toggleReminders = rememberReminderToggle { viewModel.setReminders(it) }
     TabContent(innerPadding) {
-        item { PageTitle(stringResource(R.string.bills_title)) }
+        item { header() }
         if (s == null) return@TabContent
         if (s.rows.isEmpty() && s.loanDues.isEmpty()) {
             item {
@@ -199,7 +205,7 @@ fun BillsScreen(innerPadding: PaddingValues, actions: ShellActions, viewModel: B
                     },
                     amountMinor = due.amount,
                     amountColor = if (due.paid) WrathfulTheme.colors.textSecondary else androidx.compose.ui.graphics.Color.Unspecified,
-                    onClick = { actions.openSection(TopLevelDestination.Loans) },
+                    onClick = { actions.openRoot(BillsKey(if (due.kind == LoanKind.Mortgage) BillsSub.Mortgage.id else BillsSub.Installment.id)) },
                     trailing = { PaidToggle(due) { viewModel.toggleLoanPaid(due) } },
                 )
             }

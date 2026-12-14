@@ -22,7 +22,7 @@
     <string name="demo_preparing">Menyiapkan data contoh…</string>
 
     <!-- Demo -->
-    <string name="demo_banner">Ini data contoh — keluar lewat tab Akun</string>
+    <string name="demo_banner">Ini data contoh — keluar lewat Pengaturan</string>
     <string name="demo_active_title">Mode demo aktif</string>
     <string name="demo_active_body">Semua angka di app ini adalah data contoh. Hapus kapan saja untuk mulai mencatat milikmu sendiri.</string>
     <string name="demo_exit">Hapus data contoh &amp; mulai</string>

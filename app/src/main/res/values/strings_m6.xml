@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Navigasi -->
+    <string name="overview_title">Ringkasan</string>
+    <string name="settings_title">Pengaturan</string>
+    <string name="nav_open_sections">Bagian: %1$s. Ketuk untuk pindah bagian</string>
+    <string name="nav_close_sections">Tutup menu bagian</string>
+    <string name="nav_close_add">Tutup menu tambah</string>
+    <string name="subpage_menu">Pilih tampilan</string>
+
+    <!-- Sub-halaman -->
+    <string name="sub_wallet_all">Semua kartu</string>
+    <string name="wallet_type_empty">Belum ada kartu jenis ini</string>
+    <string name="wallet_type_empty_body">Tambahkan kartu dan pilih jenisnya di form kartu.</string>
+    <string name="mortgage_empty_title">Belum ada KPR</string>
+    <string name="mortgage_empty_body">Catat KPR untuk melihat sisa pokok, jadwal angsuran, dan efek pelunasan dipercepat.</string>
+    <string name="nw_trend_soon">Tren muncul setelah ada data minimal dua bulan.</string>
+
+    <!-- Belanja -->
+    <string name="spending_income_total">Total pemasukan</string>
+    <string name="spending_expense">Pengeluaran</string>
+    <string name="spending_view_expense">Pengeluaran</string>
+    <string name="spending_view_income">Pemasukan</string>
+    <string name="spending_period_menu">Pilih periode dan jenis</string>
+    <string name="spending_list_options">Opsi daftar</string>
+    <string name="spending_group_by">Kelompokkan</string>
+    <string name="group_date">Tanggal</string>
+    <string name="group_category">Kategori</string>
+    <string name="sort_title">Urutkan</string>
+    <string name="sort_newest">Terbaru</string>
+    <string name="sort_oldest">Terlama</string>
+    <string name="sort_largest">Nominal terbesar</string>
+    <string name="sort_smallest">Nominal terkecil</string>
+    <string name="budget_and_stats">Budget dan statistik</string>
+    <string name="budget_tab_budget">Budget</string>
+    <string name="budget_tab_stats">Statistik</string>
+
+    <!-- Ringkasan -->
+    <string name="ov_group_month">Periode ini</string>
+    <string name="ov_group_upcoming">Akan datang</string>
+    <string name="ov_group_money">Uang Anda</string>
+    <string name="ov_spent">Dibelanjakan</string>
+    <string name="ov_in_out">%1$s masuk · %2$s keluar</string>
+    <string name="ov_in_out_short">Masuk %1$s · keluar %2$s</string>
+    <string name="ov_trend">Tren</string>
+    <string name="ov_top_category">Kategori teratas</string>
+    <string name="ov_budget">Budget</string>
+    <string name="ov_money_flow">Arus uang</string>
+    <string name="ov_savings_rate">Tingkat tabungan</string>
+    <string name="ov_forecast">Perkiraan</string>
+    <string name="ov_upcoming">Segera jatuh tempo</string>
+    <string name="ov_card_bills">Tagihan kartu</string>
+    <string name="ov_subscriptions">Langganan</string>
+    <string name="ov_net_worth">Kekayaan bersih</string>
+    <string name="ov_goals">Goal</string>
+    <string name="ov_receivables">Piutang</string>
+    <string name="ov_debt_payoff">Pelunasan utang</string>
+    <string name="ov_trend_no_previous">Belum ada data periode lalu untuk dibandingkan</string>
+    <string name="ov_trend_more">%1$s lebih banyak dari periode lalu di hari yang sama</string>
+    <string name="ov_trend_less">%1$s lebih sedikit dari periode lalu di hari yang sama</string>
+    <string name="ov_trend_desc">Grafik belanja kumulatif periode ini dibanding periode lalu</string>
+    <string name="ov_no_spending">Belum ada belanja periode ini</string>
+    <string name="ov_share_of_spending">%1$d%% dari belanja</string>
+    <string name="ov_budget_none">Belum ada budget. Ketuk untuk mengatur.</string>
+    <string name="ov_budget_left">tersisa</string>
+    <string name="ov_budget_over">melebihi budget</string>
+    <string name="ov_of_amount">dari %1$s</string>
+    <string name="ov_net_flow">selisih masuk dan keluar</string>
+    <string name="ov_savings_none">Belum ada pemasukan periode ini</string>
+    <string name="ov_savings_desc">pemasukan yang tidak terpakai</string>
+    <string name="ov_forecast_desc">Perkiraan belanja sampai %1$s dengan laju sekarang</string>
+    <string name="ov_forecast_over">%1$s di atas budget</string>
+    <string name="ov_forecast_under">%1$s di bawah budget</string>
+    <plurals name="ov_days_elapsed">
+        <item quantity="other">Hari ke-%1$d dari %2$d</item>
+    </plurals>
+    <string name="ov_upcoming_none">Tidak ada yang jatuh tempo dalam 14 hari.</string>
+    <plurals name="ov_upcoming_count">
+        <item quantity="other">%d pembayaran dalam 14 hari</item>
+    </plurals>
+    <string name="ov_more">+%1$d lainnya</string>
+    <string name="ov_card_none">Belum ada kartu kredit atau paylater</string>
+    <string name="ov_card_used_of">terpakai dari limit %1$s</string>
+    <string name="ov_subs_none">Belum ada tagihan berkategori langganan</string>
+    <plurals name="ov_subs_count">
+        <item quantity="other">per bulan · %d layanan</item>
+    </plurals>
+    <string name="ov_goals_none">Belum ada goal</string>
+    <string name="ov_goals_reached">%1$d dari %2$d tercapai</string>
+    <string name="ov_receivables_none">Tidak ada piutang</string>
+    <string name="ov_debt_none">Bebas utang</string>
+    <string name="ov_debt_total">total kewajiban</string>
+    <string name="ov_customize">Atur Ringkasan</string>
+    <string name="ov_customize_hint">Seret pegangan untuk mengurutkan, matikan saklar untuk menyembunyikan.</string>
+    <string name="ov_done">Selesai</string>
+    <string name="ov_move_up">Pindah ke atas</string>
+    <string name="ov_move_down">Pindah ke bawah</string>
+    <string name="ov_drag">Seret untuk mengurutkan</string>
+    <string name="ov_all_hidden_title">Semua tile disembunyikan</string>
+    <string name="ov_all_hidden_body">Tampilkan lagi tile yang Anda perlukan lewat Atur Ringkasan.</string>
+</resources>

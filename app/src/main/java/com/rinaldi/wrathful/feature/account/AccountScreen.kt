@@ -47,7 +47,7 @@ import com.rinaldi.wrathful.R
 import com.rinaldi.wrathful.core.designsystem.component.AccentPicker
 import com.rinaldi.wrathful.core.designsystem.component.ConfirmDeleteDialog
 import com.rinaldi.wrathful.core.designsystem.component.FormNote
-import com.rinaldi.wrathful.core.designsystem.component.PageTitle
+import com.rinaldi.wrathful.core.designsystem.component.BackPageTitle
 import com.rinaldi.wrathful.core.designsystem.component.SectionHeader
 import com.rinaldi.wrathful.core.designsystem.component.SelectInput
 import com.rinaldi.wrathful.core.designsystem.component.SwitchRow
@@ -105,7 +105,7 @@ fun AccountScreen(innerPadding: PaddingValues, actions: ShellActions, viewModel:
     }
 
     TabContent(innerPadding) {
-        item { PageTitle(stringResource(R.string.account_title)) }
+        item { BackPageTitle(stringResource(R.string.settings_title), onBack = actions.back) }
 
         if (prefs.demoMode) {
             item {

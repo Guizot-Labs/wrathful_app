@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Navigation -->
+    <string name="overview_title">Overview</string>
+    <string name="settings_title">Settings</string>
+    <string name="nav_open_sections">Section: %1$s. Tap to switch section</string>
+    <string name="nav_close_sections">Close sections menu</string>
+    <string name="nav_close_add">Close add menu</string>
+    <string name="subpage_menu">Choose view</string>
+
+    <!-- Sub-pages -->
+    <string name="sub_wallet_all">All cards</string>
+    <string name="wallet_type_empty">No cards of this type yet</string>
+    <string name="wallet_type_empty_body">Add a card and choose its type in the card form.</string>
+    <string name="mortgage_empty_title">No mortgages yet</string>
+    <string name="mortgage_empty_body">Log a mortgage to see the remaining principal, the payment schedule and the effect of early repayments.</string>
+    <string name="nw_trend_soon">The trend appears once there are at least two months of data.</string>
+
+    <!-- Spending -->
+    <string name="spending_income_total">Total income</string>
+    <string name="spending_expense">Expenses</string>
+    <string name="spending_view_expense">Expense</string>
+    <string name="spending_view_income">Income</string>
+    <string name="spending_period_menu">Choose period and type</string>
+    <string name="spending_list_options">List options</string>
+    <string name="spending_group_by">Group by</string>
+    <string name="group_date">Date</string>
+    <string name="group_category">Category</string>
+    <string name="sort_title">Sort</string>
+    <string name="sort_newest">Newest first</string>
+    <string name="sort_oldest">Oldest first</string>
+    <string name="sort_largest">Largest amount</string>
+    <string name="sort_smallest">Smallest amount</string>
+    <string name="budget_and_stats">Budget and statistics</string>
+    <string name="budget_tab_budget">Budget</string>
+    <string name="budget_tab_stats">Statistics</string>
+
+    <!-- Overview -->
+    <string name="ov_group_month">This period</string>
+    <string name="ov_group_upcoming">Coming up</string>
+    <string name="ov_group_money">Your money</string>
+    <string name="ov_spent">Spent</string>
+    <string name="ov_in_out">%1$s in · %2$s out</string>
+    <string name="ov_in_out_short">In %1$s · out %2$s</string>
+    <string name="ov_trend">Trend</string>
+    <string name="ov_top_category">Top category</string>
+    <string name="ov_budget">Budget</string>
+    <string name="ov_money_flow">Money flow</string>
+    <string name="ov_savings_rate">Savings rate</string>
+    <string name="ov_forecast">Forecast</string>
+    <string name="ov_upcoming">Due soon</string>
+    <string name="ov_card_bills">Card bills</string>
+    <string name="ov_subscriptions">Subscriptions</string>
+    <string name="ov_net_worth">Net worth</string>
+    <string name="ov_goals">Goals</string>
+    <string name="ov_receivables">Receivables</string>
+    <string name="ov_debt_payoff">Debt payoff</string>
+    <string name="ov_trend_no_previous">No data from last period to compare yet</string>
+    <string name="ov_trend_more">%1$s more than last period on the same day</string>
+    <string name="ov_trend_less">%1$s less than last period on the same day</string>
+    <string name="ov_trend_desc">Cumulative spending this period compared with last period</string>
+    <string name="ov_no_spending">No spending this period yet</string>
+    <string name="ov_share_of_spending">%1$d%% of spending</string>
+    <string name="ov_budget_none">No budget yet. Tap to set one.</string>
+    <string name="ov_budget_left">left</string>
+    <string name="ov_budget_over">over budget</string>
+    <string name="ov_of_amount">of %1$s</string>
+    <string name="ov_net_flow">income minus spending</string>
+    <string name="ov_savings_none">No income this period yet</string>
+    <string name="ov_savings_desc">of income not spent</string>
+    <string name="ov_forecast_desc">Projected spending by %1$s at the current pace</string>
+    <string name="ov_forecast_over">%1$s over budget</string>
+    <string name="ov_forecast_under">%1$s under budget</string>
+    <plurals name="ov_days_elapsed">
+        <item quantity="one">Day %1$d of %2$d</item>
+        <item quantity="other">Day %1$d of %2$d</item>
+    </plurals>
+    <string name="ov_upcoming_none">Nothing due in the next 14 days.</string>
+    <plurals name="ov_upcoming_count">
+        <item quantity="one">%d payment in 14 days</item>
+        <item quantity="other">%d payments in 14 days</item>
+    </plurals>
+    <string name="ov_more">+%1$d more</string>
+    <string name="ov_card_none">No credit or paylater cards yet</string>
+    <string name="ov_card_used_of">used of %1$s limit</string>
+    <string name="ov_subs_none">No bills in the subscriptions category yet</string>
+    <plurals name="ov_subs_count">
+        <item quantity="one">per month · %d service</item>
+        <item quantity="other">per month · %d services</item>
+    </plurals>
+    <string name="ov_goals_none">No goals yet</string>
+    <string name="ov_goals_reached">%1$d of %2$d reached</string>
+    <string name="ov_receivables_none">No receivables</string>
+    <string name="ov_debt_none">Debt-free</string>
+    <string name="ov_debt_total">total owed</string>
+    <string name="ov_customize">Customize Overview</string>
+    <string name="ov_customize_hint">Drag the handle to reorder, switch off to hide.</string>
+    <string name="ov_done">Done</string>
+    <string name="ov_move_up">Move up</string>
+    <string name="ov_move_down">Move down</string>
+    <string name="ov_drag">Drag to reorder</string>
+    <string name="ov_all_hidden_title">All tiles are hidden</string>
+    <string name="ov_all_hidden_body">Bring back the tiles you need from Customize Overview.</string>
+</resources>

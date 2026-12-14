@@ -110,35 +110,58 @@ class AssetsViewModel @Inject constructor(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 }
 
+/**
+ * Sub-halaman Aset: [netWorth] = false → daftar aset per kategori; true → kekayaan bersih
+ * (aset + piutang − kewajiban) beserta tren bulanannya.
+ */
 @Composable
-fun AssetsScreen(innerPadding: PaddingValues, actions: ShellActions, viewModel: AssetsViewModel = hiltViewModel()) {
+fun AssetsScreen(
+    innerPadding: PaddingValues,
+    actions: ShellActions,
+    netWorth: Boolean = false,
+    header: @Composable () -> Unit = { PageTitle(stringResource(R.string.assets_title)) },
+    viewModel: AssetsViewModel = hiltViewModel(),
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val s = state
     val colors = WrathfulTheme.colors
 
     TabContent(innerPadding) {
-        item { PageTitle(stringResource(R.string.assets_title)) }
+        item { header() }
         if (s == null) return@TabContent
 
-        item {
+        if (netWorth) {
+            item {
+                HeroStatCard(
+                    label = stringResource(R.string.assets_net_worth),
+                    amountMinor = s.netWorth,
+                    rows = buildList {
+                        add(StatRow(stringResource(R.string.assets_total), s.totalAssets))
+                        if (s.receivables != 0L) add(StatRow(stringResource(R.string.nw_receivables), s.receivables))
+                        if (s.hasCards) add(StatRow(stringResource(R.string.assets_card_used), -s.cardUsed))
+                        if (s.loans != 0L) add(StatRow(stringResource(R.string.nw_loans), -s.loans))
+                        if (s.borrowings != 0L) add(StatRow(stringResource(R.string.nw_borrowings), -s.borrowings))
+                    },
+                    onToggleHidden = actions.onToggleHideAmounts,
+                )
+            }
+            if (s.trend.size >= 2) {
+                item { TrendCard(s) }
+            } else {
+                item {
+                    Text(stringResource(R.string.nw_trend_soon), style = WrathfulTheme.type.caption, color = colors.textSecondary, modifier = Modifier.padding(horizontal = Spacing.xs))
+                }
+            }
+            return@TabContent
+        }
+
+        if (s.groups.isNotEmpty()) item {
             HeroStatCard(
-                label = stringResource(R.string.assets_net_worth),
-                amountMinor = s.netWorth,
-                badge = s.groups.sumOf { it.assets.size }.takeIf { it > 0 }?.let { n ->
-                    { StatusPill(pluralStringResource(R.plurals.assets_count, n, n)) }
-                },
-                rows = buildList {
-                    add(StatRow(stringResource(R.string.assets_total), s.totalAssets))
-                    if (s.receivables != 0L) add(StatRow(stringResource(R.string.nw_receivables), s.receivables))
-                    if (s.hasCards) add(StatRow(stringResource(R.string.assets_card_used), -s.cardUsed))
-                    if (s.loans != 0L) add(StatRow(stringResource(R.string.nw_loans), -s.loans))
-                    if (s.borrowings != 0L) add(StatRow(stringResource(R.string.nw_borrowings), -s.borrowings))
-                },
+                label = stringResource(R.string.assets_total),
+                amountMinor = s.totalAssets,
+                badge = s.groups.sumOf { it.assets.size }.let { n -> { StatusPill(pluralStringResource(R.plurals.assets_count, n, n)) } },
                 onToggleHidden = actions.onToggleHideAmounts,
             )
-        }
-        if (s.trend.size >= 2) {
-            item { TrendCard(s) }
         }
         if (s.groups.isNotEmpty()) {
             item {

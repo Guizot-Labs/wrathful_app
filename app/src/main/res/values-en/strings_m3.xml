@@ -20,7 +20,7 @@
     <string name="onb_later">Maybe later</string>
     <string name="demo_preparing">Preparing sample data…</string>
 
-    <string name="demo_banner">This is sample data — exit from the Account tab</string>
+    <string name="demo_banner">This is sample data — exit from Settings</string>
     <string name="demo_active_title">Demo mode is on</string>
     <string name="demo_active_body">Every number in the app is sample data. Delete it any time to start tracking your own.</string>
     <string name="demo_exit">Delete sample data &amp; start</string>

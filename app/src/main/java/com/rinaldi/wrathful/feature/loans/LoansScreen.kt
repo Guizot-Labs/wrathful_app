@@ -54,8 +54,6 @@ import java.time.YearMonth
 import javax.inject.Inject
 
 data class LoansState(val loans: Loans, val month: YearMonth, val dues: List<LoanDue>) {
-    val dueThisMonth: Long get() = dues.sumOf { it.amount }
-    val paidThisMonth: Long get() = dues.filter { it.paid }.sumOf { it.amount }
     fun dueOf(id: String) = dues.firstOrNull { it.id == id }
 }
 
@@ -75,48 +73,72 @@ fun nextLine(status: LoanStatus): String =
     if (status.done) stringResource(R.string.loan_done)
     else stringResource(R.string.loan_next_date, formatDate(status.nextDue!!))
 
+/**
+ * KPR dan/atau cicilan. [kind] = sub-halaman Tagihan (null = keduanya, dipakai pratinjau/test).
+ */
 @Composable
-fun LoansScreen(innerPadding: PaddingValues, actions: ShellActions, viewModel: LoansViewModel = hiltViewModel()) {
+fun LoansScreen(
+    innerPadding: PaddingValues,
+    actions: ShellActions,
+    kind: LoanKind? = null,
+    header: @Composable () -> Unit = { PageTitle(stringResource(R.string.loans_title)) },
+    viewModel: LoansViewModel = hiltViewModel(),
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val s = state
     val colors = WrathfulTheme.colors
     TabContent(innerPadding) {
-        item { PageTitle(stringResource(R.string.loans_title)) }
+        item { header() }
         if (s == null) return@TabContent
-        if (s.loans.isEmpty) {
+        val mortgages = if (kind == null || kind == LoanKind.Mortgage) s.loans.mortgages else emptyList()
+        val installments = if (kind == null || kind == LoanKind.Installment) s.loans.installments else emptyList()
+        if (mortgages.isEmpty() && installments.isEmpty()) {
+            val mortgage = kind == LoanKind.Mortgage
             item {
                 EmptyState(
-                    icon = Icons.Outlined.EventRepeat,
-                    title = stringResource(R.string.loans_empty_title),
-                    body = stringResource(R.string.loans_empty_body),
-                    actionLabel = stringResource(R.string.add_installment),
-                    onAction = { actions.onAdd(AddAction.Installment) },
+                    icon = if (mortgage) Icons.Outlined.HomeWork else Icons.Outlined.EventRepeat,
+                    title = stringResource(if (mortgage) R.string.mortgage_empty_title else R.string.loans_empty_title),
+                    body = stringResource(if (mortgage) R.string.mortgage_empty_body else R.string.loans_empty_body),
+                    actionLabel = stringResource(if (mortgage) R.string.add_mortgage else R.string.add_installment),
+                    onAction = { actions.onAdd(if (mortgage) AddAction.Mortgage else AddAction.Installment) },
                 )
             }
-            item {
+            if (kind == null) item {
                 OutlinedButton(onClick = { actions.onAdd(AddAction.Mortgage) }, modifier = Modifier.fillMaxWidth(), colors = outlinedButtonColors()) {
                     Text(stringResource(R.string.add_mortgage))
                 }
             }
             return@TabContent
         }
+        val dues = if (kind == null) s.dues else s.dues.filter { it.kind == kind }
+        val dueThisMonth = dues.sumOf { it.amount }
+        val paidThisMonth = dues.filter { it.paid }.sumOf { it.amount }
         item {
             HeroStatCard(
                 label = stringResource(R.string.loans_remaining),
-                amountMinor = s.loans.totalRemaining,
-                badge = if (s.dues.isNotEmpty() && s.dues.all { it.paid }) ({ StatusPill(stringResource(R.string.loans_month_done), color = colors.positive.copy(alpha = 0.2f), textColor = colors.positive) }) else null,
-                progress = if (s.dueThisMonth > 0) s.paidThisMonth.toFloat() / s.dueThisMonth else null,
+                amountMinor = mortgages.sumOf { it.status.remainingBalance } + installments.sumOf { it.status.remainingBalance },
+                badge = if (dues.isNotEmpty() && dues.all { it.paid }) ({ StatusPill(stringResource(R.string.loans_month_done), color = colors.positive.copy(alpha = 0.2f), textColor = colors.positive) }) else null,
+                progress = if (dueThisMonth > 0) paidThisMonth.toFloat() / dueThisMonth else null,
                 progressColor = colors.positive,
                 rows = listOf(
-                    StatRow(stringResource(R.string.loans_due_this_month), s.dueThisMonth),
-                    StatRow(stringResource(R.string.loans_paid_this_month), s.paidThisMonth),
+                    StatRow(stringResource(R.string.loans_due_this_month), dueThisMonth),
+                    StatRow(stringResource(R.string.loans_paid_this_month), paidThisMonth),
                 ),
                 onToggleHidden = actions.onToggleHideAmounts,
             )
         }
-        if (s.loans.mortgages.isNotEmpty()) {
-            item { SectionHeader(stringResource(R.string.mortgage_section)) }
-            items(s.loans.mortgages, key = { it.mortgage.id }) { item ->
+        if (kind != null) item {
+            OutlinedButton(
+                onClick = { actions.onAdd(if (kind == LoanKind.Mortgage) AddAction.Mortgage else AddAction.Installment) },
+                modifier = Modifier.fillMaxWidth(),
+                colors = outlinedButtonColors(),
+            ) {
+                Text(stringResource(if (kind == LoanKind.Mortgage) R.string.add_mortgage else R.string.add_installment))
+            }
+        }
+        if (mortgages.isNotEmpty()) {
+            if (kind == null) item { SectionHeader(stringResource(R.string.mortgage_section)) }
+            items(mortgages, key = { it.mortgage.id }) { item ->
                 val m = item.mortgage
                 ListRow(
                     icon = Icons.Outlined.HomeWork,
@@ -132,9 +154,9 @@ fun LoansScreen(innerPadding: PaddingValues, actions: ShellActions, viewModel: L
                 )
             }
         }
-        if (s.loans.installments.isNotEmpty()) {
-            item { SectionHeader(stringResource(R.string.installment_section)) }
-            items(s.loans.installments, key = { it.installment.id }) { item ->
+        if (installments.isNotEmpty()) {
+            if (kind == null) item { SectionHeader(stringResource(R.string.installment_section)) }
+            items(installments, key = { it.installment.id }) { item ->
                 val i = item.installment
                 ListRow(
                     icon = Icons.Outlined.EventRepeat,

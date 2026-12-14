@@ -72,7 +72,10 @@ import com.rinaldi.wrathful.domain.RingLevel
 import com.rinaldi.wrathful.domain.SafeToSpend
 import com.rinaldi.wrathful.ui.ShellActions
 import com.rinaldi.wrathful.ui.TabContent
-import com.rinaldi.wrathful.core.designsystem.component.PageTitle
+import com.rinaldi.wrathful.core.designsystem.component.BackPageTitle
+import com.rinaldi.wrathful.core.designsystem.component.SegmentedInput
+import com.rinaldi.wrathful.feature.spending.SpendingStatistics
+import com.rinaldi.wrathful.feature.spending.SpendingViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -132,18 +135,49 @@ class BudgetViewModel @javax.inject.Inject constructor(
 /** Target dialog: kategori baru (budgetId null) atau budget yang sudah ada. */
 private data class EditTarget(val category: Category?, val existing: CategoryBudget?)
 
-/** Bagian utama (dibuka dari pemilih bagian), bukan layar push: tidak ada tombol kembali. */
+private enum class BudgetTab { Budget, Stats }
+
+/**
+ * Budget & statistik, dibuka dari ikon pai di header Belanja (layar detail dengan tombol kembali).
+ * Tab Statistik memakai [SpendingViewModel] sendiri; pemilih bulan di header mengikuti tab aktif.
+ */
 @Composable
-fun BudgetScreen(innerPadding: PaddingValues, actions: ShellActions, viewModel: BudgetViewModel = hiltViewModel()) {
+fun BudgetScreen(
+    innerPadding: PaddingValues,
+    actions: ShellActions,
+    viewModel: BudgetViewModel = hiltViewModel(),
+    statsViewModel: SpendingViewModel = hiltViewModel(),
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val stats by statsViewModel.state.collectAsStateWithLifecycle()
     var editing by remember { mutableStateOf<EditTarget?>(null) }
+    var tab by rememberSaveable { mutableStateOf(BudgetTab.Budget) }
     val s = state
 
     TabContent(innerPadding) {
         item {
-            PageTitle(stringResource(R.string.budget_title)) {
-                if (s != null) MonthSwitcher(periodLabel(s.overview.period, s.overview.startDay), viewModel::previous, viewModel::next)
+            BackPageTitle(stringResource(R.string.budget_title), onBack = actions.back) {
+                val st = stats
+                when {
+                    tab == BudgetTab.Stats && st != null ->
+                        MonthSwitcher(periodLabel(st.period, st.startDay), statsViewModel::previousMonth, statsViewModel::nextMonth, canGoNext = st.canGoNext)
+                    tab == BudgetTab.Budget && s != null ->
+                        MonthSwitcher(periodLabel(s.overview.period, s.overview.startDay), viewModel::previous, viewModel::next)
+                }
             }
+        }
+        item {
+            SegmentedInput(
+                BudgetTab.entries,
+                tab,
+                { stringResource(if (it == BudgetTab.Budget) R.string.budget_tab_budget else R.string.budget_tab_stats) },
+                { tab = it },
+            )
+        }
+        if (tab == BudgetTab.Stats) {
+            val st = stats ?: return@TabContent
+            item { SpendingStatistics(st) }
+            return@TabContent
         }
         if (s == null) return@TabContent
         val o = s.overview

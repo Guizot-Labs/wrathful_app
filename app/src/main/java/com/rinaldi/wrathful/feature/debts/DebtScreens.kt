@@ -118,18 +118,20 @@ private fun dueText(item: DebtItem, today: LocalDate): String? {
     }
 }
 
+/** Daftar piutang atau utang; jenisnya dipilih lewat sub-halaman Tagihan (dropdown judul). */
 @Composable
-fun DebtsScreen(innerPadding: PaddingValues, actions: ShellActions, viewModel: DebtsViewModel = hiltViewModel()) {
+fun DebtsScreen(
+    innerPadding: PaddingValues,
+    actions: ShellActions,
+    kind: DebtKind,
+    header: @Composable () -> Unit = { PageTitle(stringResource(R.string.debts_title)) },
+    viewModel: DebtsViewModel = hiltViewModel(),
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    var kindKey by rememberSaveable { mutableStateOf(DebtKind.Receivable.key) }
-    val kind = debtKindOf(kindKey)
     val today = remember { viewModel.today() }
     val colors = WrathfulTheme.colors
     TabContent(innerPadding) {
-        item { PageTitle(stringResource(R.string.debts_title)) }
-        item {
-            SegmentedInput(DebtKind.entries, kind, { stringResource(if (it == DebtKind.Receivable) R.string.debt_receivables else R.string.debt_borrowings) }, { kindKey = it.key })
-        }
+        item { header() }
         val s = state ?: return@TabContent
         val list = s.of(kind).sortedForList()
         if (list.isEmpty()) {

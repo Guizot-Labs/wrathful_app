@@ -53,12 +53,17 @@ class GoalsViewModel @Inject constructor(goals: GoalRepository) : ViewModel() {
 }
 
 @Composable
-fun GoalsScreen(innerPadding: PaddingValues, actions: ShellActions, viewModel: GoalsViewModel = hiltViewModel()) {
+fun GoalsScreen(
+    innerPadding: PaddingValues,
+    actions: ShellActions,
+    header: @Composable () -> Unit = { PageTitle(stringResource(R.string.goals_title)) },
+    viewModel: GoalsViewModel = hiltViewModel(),
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val s = state
     val colors = WrathfulTheme.colors
     TabContent(innerPadding) {
-        item { PageTitle(stringResource(R.string.goals_title)) }
+        item { header() }
         if (s == null) return@TabContent
         if (s.goals.isEmpty()) {
             item {

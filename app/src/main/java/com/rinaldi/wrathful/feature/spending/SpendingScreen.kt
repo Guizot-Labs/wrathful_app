@@ -53,7 +53,15 @@ import com.rinaldi.wrathful.ui.AddAction
 import com.rinaldi.wrathful.ui.EntryFormKey
 import com.rinaldi.wrathful.ui.ShellActions
 import com.rinaldi.wrathful.ui.TabContent
-import com.rinaldi.wrathful.ui.TopLevelDestination
+import com.rinaldi.wrathful.ui.BillsKey
+import com.rinaldi.wrathful.ui.BillsSub
+import com.rinaldi.wrathful.ui.BudgetKey
+import androidx.compose.foundation.layout.height
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.outlined.PieChart
+import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material3.HorizontalDivider
 import com.rinaldi.wrathful.core.ui.money
 import com.rinaldi.wrathful.core.ui.periodLabel
 import com.rinaldi.wrathful.core.designsystem.component.ChartSlice
@@ -83,9 +91,7 @@ fun SpendingScreen(innerPadding: PaddingValues, actions: ShellActions, viewModel
     TabContent(innerPadding) {
         item {
             PageTitle(stringResource(R.string.spending_title)) {
-                if (s != null) {
-                    MonthSwitcher(periodLabel(s.period, s.startDay), viewModel::previousMonth, viewModel::nextMonth, canGoNext = s.canGoNext)
-                }
+                if (s != null) SpendingHeaderPill(s, viewModel, onBudget = { actions.navigate(BudgetKey) })
             }
         }
         if (s == null) return@TabContent
@@ -97,15 +103,17 @@ fun SpendingScreen(innerPadding: PaddingValues, actions: ShellActions, viewModel
         }
         if (toBePaidBack > 0) {
             item(key = "to-be-paid-back") {
-                ToBePaidBackStrip(toBePaidBack) { actions.openSection(TopLevelDestination.Debts) }
+                ToBePaidBackStrip(toBePaidBack) { actions.openRoot(BillsKey(BillsSub.Receivable.id)) }
             }
         }
         item {
+            val income = s.flow == EntryType.Income
             HeroStatCard(
-                label = stringResource(R.string.spending_total),
-                amountMinor = s.totalExpense,
+                label = stringResource(if (income) R.string.spending_income_total else R.string.spending_total),
+                amountMinor = if (income) s.totalIncome else s.totalExpense,
                 rows = listOf(
-                    StatRow(stringResource(R.string.spending_income), s.totalIncome),
+                    if (income) StatRow(stringResource(R.string.spending_expense), s.totalExpense)
+                    else StatRow(stringResource(R.string.spending_income), s.totalIncome),
                     StatRow(stringResource(R.string.spending_net), s.totalIncome - s.totalExpense),
                 ),
                 onToggleHidden = actions.onToggleHideAmounts,
@@ -125,60 +133,30 @@ fun SpendingScreen(innerPadding: PaddingValues, actions: ShellActions, viewModel
             return@TabContent
         }
 
-        item { StatsStrip(s) }
-        if (s.byCategory.isNotEmpty()) {
-            item {
-                Column(
-                    Modifier
-                        .fillMaxWidth()
-                        .background(colors.surface, Shapes.card)
-                        .padding(Spacing.cardPadding),
-                ) {
-                    DonutWithLegend(
-                        slices = s.byCategory.map { (c, v) -> ChartSlice(stringResource(c.visual.label), v, c.visual.color) },
-                        centerLabel = stringResource(R.string.spending_total_short),
-                        centerValue = money(s.totalExpense),
-                        formatValue = { money(it) },
-                    )
-                }
-            }
-        }
-        item {
-            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm), verticalAlignment = Alignment.CenterVertically) {
-                FilterPill(s, viewModel)
-                PillControl {
-                    PillSegment(onClick = { actions.openSection(TopLevelDestination.Budget) }, contentDescription = stringResource(R.string.budget_title)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Outlined.DonutLarge, null, tint = colors.accent, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Text(stringResource(R.string.budget_title), style = WrathfulTheme.type.micro, color = colors.textPrimary)
-                        }
-                    }
-                }
-            }
-        }
+        item { FilterPill(s, viewModel) }
 
-        if (s.days.isEmpty()) {
+        if (s.groups.isEmpty()) {
             item { FormNote(stringResource(R.string.spending_filtered_empty), Modifier.padding(top = Spacing.md)) }
         }
-        s.days.forEach { day ->
-            item(key = "h-${day.date}") {
+        s.groups.forEach { group ->
+            item(key = "h-${group.date ?: group.category?.key}") {
                 Row(
                     Modifier
                         .fillMaxWidth()
                         .padding(top = Spacing.md),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    val label = when (day.date) {
-                        today -> stringResource(R.string.today)
-                        today.minusDays(1) -> stringResource(R.string.yesterday)
-                        else -> day.date.format(dayFormatter)
+                    val label = when {
+                        group.category != null -> stringResource(group.category.visual.label)
+                        group.date == today -> stringResource(R.string.today)
+                        group.date == today.minusDays(1) -> stringResource(R.string.yesterday)
+                        else -> group.date!!.format(dayFormatter)
                     }
                     Text(label, style = WrathfulTheme.type.caption, color = colors.textSecondary, modifier = Modifier.weight(1f))
-                    MoneyText(day.net, style = WrathfulTheme.type.caption, color = colors.textSecondary, sign = SignDisplay.Always)
+                    MoneyText(group.total, style = WrathfulTheme.type.caption, color = colors.textSecondary)
                 }
             }
-            items(day.rows, key = { it.entry.id }) { row ->
+            items(group.rows, key = { it.entry.id }) { row ->
                 val visual = row.category.visual
                 val categoryLabel = stringResource(visual.label)
                 TxnRow(
@@ -229,6 +207,110 @@ private fun ToBePaidBackStrip(amount: Long, onClick: () -> Unit) {
         Spacer(Modifier.width(Spacing.sm))
         Text(stringResource(R.string.to_be_paid_back), style = WrathfulTheme.type.caption, color = colors.textPrimary, modifier = Modifier.weight(1f))
         MoneyText(amount, style = WrathfulTheme.type.caption, color = colors.positive)
+    }
+}
+
+/**
+ * Header Belanja: satu pill berisi periode + jenis (dua baris, ▾ → menu), opsi daftar
+ * (kelompokkan & urutkan), dan pintasan ke Budget & statistik.
+ */
+@Composable
+private fun SpendingHeaderPill(s: SpendingState, viewModel: SpendingViewModel, onBudget: () -> Unit) {
+    var periodMenu by remember { mutableStateOf(false) }
+    var listMenu by remember { mutableStateOf(false) }
+    val colors = WrathfulTheme.colors
+    val locale = currentLocale()
+    val monthFormatter = remember(locale) { DateTimeFormatter.ofPattern("MMMM yyyy", locale) }
+    val flowLabel = stringResource(if (s.flow == EntryType.Income) R.string.spending_view_income else R.string.spending_view_expense)
+    val periodText = periodLabel(s.period, s.startDay)
+    PillControl(Modifier.height(48.dp)) {
+        PillSegment(onClick = { periodMenu = true }, contentDescription = stringResource(R.string.spending_period_menu)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(horizontalAlignment = Alignment.End) {
+                    Text(periodText, style = WrathfulTheme.type.micro, color = colors.textSecondary, maxLines = 1)
+                    Text(flowLabel, style = WrathfulTheme.type.rowTitle, color = colors.textPrimary, maxLines = 1)
+                }
+                Icon(Icons.Filled.KeyboardArrowDown, null, tint = colors.textSecondary, modifier = Modifier.size(18.dp))
+            }
+            DropdownMenu(expanded = periodMenu, onDismissRequest = { periodMenu = false }, shape = Shapes.card, containerColor = colors.surfaceAlt) {
+                listOf(EntryType.Expense to R.string.spending_view_expense, EntryType.Income to R.string.spending_view_income).forEach { (type, label) ->
+                    CheckItem(stringResource(label), s.flow == type) { periodMenu = false; viewModel.setFlow(type) }
+                }
+                HorizontalDivider(color = colors.hairline)
+                (0 until 12).forEach { ago ->
+                    CheckItem(s.currentMonth.minusMonths(ago.toLong()).format(monthFormatter), s.monthsAgo == ago) {
+                        periodMenu = false; viewModel.goToOffset(ago)
+                    }
+                }
+            }
+        }
+        PillDivider()
+        PillSegment(onClick = { listMenu = true }, contentDescription = stringResource(R.string.spending_list_options)) {
+            Icon(Icons.Outlined.Tune, stringResource(R.string.spending_list_options), tint = colors.textPrimary, modifier = Modifier.size(20.dp))
+            DropdownMenu(expanded = listMenu, onDismissRequest = { listMenu = false }, shape = Shapes.card, containerColor = colors.surfaceAlt) {
+                MenuLabel(stringResource(R.string.spending_group_by))
+                listOf(GroupBy.Date to R.string.group_date, GroupBy.Category to R.string.group_category).forEach { (g, label) ->
+                    CheckItem(stringResource(label), s.groupBy == g) { listMenu = false; viewModel.setGroupBy(g) }
+                }
+                HorizontalDivider(color = colors.hairline)
+                MenuLabel(stringResource(R.string.sort_title))
+                listOf(
+                    SortOrder.Newest to R.string.sort_newest,
+                    SortOrder.Oldest to R.string.sort_oldest,
+                    SortOrder.Largest to R.string.sort_largest,
+                    SortOrder.Smallest to R.string.sort_smallest,
+                ).forEach { (o, label) ->
+                    CheckItem(stringResource(label), s.sort == o) { listMenu = false; viewModel.setSort(o) }
+                }
+            }
+        }
+        PillDivider()
+        PillSegment(onClick = onBudget, contentDescription = stringResource(R.string.budget_and_stats)) {
+            Icon(Icons.Outlined.PieChart, stringResource(R.string.budget_and_stats), tint = colors.accent, modifier = Modifier.size(20.dp))
+        }
+    }
+}
+
+@Composable
+private fun CheckItem(text: String, checked: Boolean, onClick: () -> Unit) {
+    DropdownMenuItem(
+        text = { Text(text, style = WrathfulTheme.type.rowTitle) },
+        trailingIcon = if (checked) ({ Icon(Icons.Filled.Check, null, tint = WrathfulTheme.colors.textPrimary) }) else null,
+        onClick = onClick,
+    )
+}
+
+@Composable
+private fun MenuLabel(text: String) {
+    Text(
+        text,
+        style = WrathfulTheme.type.micro,
+        color = WrathfulTheme.colors.textSecondary,
+        modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.xs),
+    )
+}
+
+/** Statistik periode (ringkasan harian + donut kategori); tampil di tab Statistik layar Budget. */
+@Composable
+fun SpendingStatistics(s: SpendingState) {
+    val colors = WrathfulTheme.colors
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.rowGap)) {
+        StatsStrip(s)
+        if (s.byCategory.isNotEmpty()) {
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .background(colors.surface, Shapes.card)
+                    .padding(Spacing.cardPadding),
+            ) {
+                DonutWithLegend(
+                    slices = s.byCategory.map { (c, v) -> ChartSlice(stringResource(c.visual.label), v, c.visual.color) },
+                    centerLabel = stringResource(R.string.spending_total_short),
+                    centerValue = money(s.totalExpense),
+                    formatValue = { money(it) },
+                )
+            }
+        }
     }
 }
 
