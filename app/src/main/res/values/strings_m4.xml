@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Umum M4 -->
+    <string name="goals_title">Goal</string>
+    <string name="loans_title">Cicilan &amp; KPR</string>
+    <string name="debts_title">Utang-piutang</string>
+    <string name="per_month_suffix">/ bulan</string>
+    <string name="show_less">Tampilkan lebih sedikit</string>
+    <string name="chip_half">Separuh</string>
+    <string name="chip_full">Penuh</string>
+    <string name="record_delete_title">Hapus catatan ini?</string>
+    <string name="rate_percent">%1$s%%</string>
+
+    <!-- Tambah -->
+    <string name="add_goal">Tambah goal</string>
+    <string name="add_goal_desc">Target tabungan dengan progres</string>
+    <string name="add_installment">Tambah cicilan</string>
+    <string name="add_installment_desc">Cicilan tetap per bulan (HP, motor, paylater)</string>
+    <string name="add_mortgage">Tambah KPR</string>
+    <string name="add_mortgage_desc">Pinjaman rumah dengan bunga dan jadwal angsuran</string>
+    <string name="add_debt">Catat utang-piutang</string>
+    <string name="add_debt_desc">Uang yang kamu pinjamkan atau pinjam</string>
+
+    <!-- Kekayaan bersih -->
+    <string name="nw_receivables">Piutang</string>
+    <string name="nw_borrowings">Utang</string>
+    <string name="nw_loans">Sisa cicilan &amp; KPR</string>
+    <string name="to_be_paid_back">Akan dibayar kembali ke kamu</string>
+    <string name="bills_loans_section">Cicilan &amp; KPR bulan ini</string>
+
+    <!-- Goal -->
+    <string name="goals_empty_title">Belum ada goal</string>
+    <string name="goals_empty_body">Pasang target — dana darurat, liburan, DP rumah — lalu catat setiap setoran untuk melihat kapan tercapai.</string>
+    <string name="goals_total_saved">Terkumpul untuk semua goal</string>
+    <string name="goals_total_target">Total target</string>
+    <string name="goals_total_left">Kurang</string>
+    <plurals name="goals_reached">
+        <item quantity="other">%1$d tercapai</item>
+    </plurals>
+    <string name="goal_reached">Tercapai</string>
+    <string name="goal_eta">Perkiraan tercapai %1$s</string>
+    <string name="goal_eta_long">Dengan rata-rata setoran 3 bulan terakhir, goal ini tercapai sekitar %1$s.</string>
+    <string name="goal_needed">Sisihkan %1$s per bulan untuk tercapai pada %2$s.</string>
+    <string name="goal_no_estimate">Belum ada setoran 3 bulan terakhir, jadi perkiraan tanggal belum bisa dihitung.</string>
+    <string name="goal_of_target">dari %1$s</string>
+    <string name="goal_saved">Terkumpul</string>
+    <string name="goal_target">Target</string>
+    <string name="goal_remaining">Kurang</string>
+    <string name="goal_monthly_avg">Rata-rata setoran</string>
+    <string name="goal_deposit">Setor</string>
+    <string name="goal_withdraw">Tarik</string>
+    <string name="goal_withdraw_over">Maksimal %1$s (yang sudah terkumpul)</string>
+    <string name="goal_history">Riwayat</string>
+    <string name="goal_history_empty">Belum ada setoran.</string>
+    <string name="goal_delete_title">Hapus goal ini?</string>
+    <string name="goal_delete_body">Goal dan seluruh riwayat setorannya dihapus. Uangnya sendiri tidak terpengaruh.</string>
+    <string name="goal_entry_delete_body">Catatan setoran ini dihapus dan progres goal dihitung ulang.</string>
+    <string name="goal_form_edit">Ubah goal</string>
+    <string name="goal_name">Nama goal</string>
+    <string name="goal_starting">Sudah terkumpul (opsional)</string>
+    <string name="goal_starting_hint">Dicatat sebagai setoran pertama hari ini.</string>
+    <string name="goal_has_date">Punya tanggal target</string>
+    <string name="goal_has_date_desc">Untuk menghitung berapa yang perlu disisihkan tiap bulan.</string>
+    <string name="goal_target_date">Tanggal target</string>
+
+    <!-- Cicilan & KPR -->
+    <string name="loans_empty_title">Belum ada cicilan atau KPR</string>
+    <string name="loans_empty_body">Catat cicilan bulanan dan KPR supaya sisa utang, angsuran bulan ini, dan kekayaan bersihmu akurat.</string>
+    <string name="loans_remaining">Sisa yang harus dibayar</string>
+    <string name="loans_month_done">Bulan ini beres</string>
+    <string name="loans_due_this_month">Angsuran bulan ini</string>
+    <string name="loans_paid_this_month">Sudah dibayar bulan ini</string>
+    <string name="mortgage_section">KPR</string>
+    <string name="installment_section">Cicilan</string>
+    <string name="loan_done">Lunas</string>
+    <string name="loan_next_date">Berikutnya %1$s</string>
+    <string name="loan_remaining_short">sisa</string>
+    <string name="loan_months_progress">%1$d/%2$d bulan</string>
+    <string name="loan_monthly">Cicilan per bulan</string>
+    <string name="loan_tenor_months">Tenor (bulan)</string>
+    <string name="loan_tenor_invalid">Isi 1–600 bulan</string>
+    <string name="loan_tenor_years">%1$d tahun %2$d bulan</string>
+    <string name="loan_first_month">Bulan angsuran pertama</string>
+    <string name="loan_paid_count">Sudah dibayar (bulan)</string>
+    <string name="loan_paid_invalid">Tidak boleh melebihi tenor</string>
+    <string name="loan_paid_count_hint">Untuk pinjaman yang sudah berjalan: sekian bulan pertama ditandai lunas.</string>
+    <string name="loan_delete_body">Pinjaman ini dan riwayat pembayarannya dihapus dari Wrathful. Kekayaan bersih dihitung ulang.</string>
+    <string name="installment_form_edit">Ubah cicilan</string>
+    <string name="installment_name">Nama cicilan</string>
+    <string name="installment_provider">Penyedia (opsional)</string>
+    <string name="installment_summary">Total %1$s, angsuran terakhir %2$s.</string>
+    <string name="installment_delete_title">Hapus cicilan ini?</string>
+    <string name="mortgage_form_edit">Ubah KPR</string>
+    <string name="mortgage_property">Nama properti</string>
+    <string name="mortgage_bank">Bank</string>
+    <string name="mortgage_loan">Pokok pinjaman</string>
+    <string name="mortgage_rate">Bunga per tahun (%)</string>
+    <string name="mortgage_rate_hint">Bunga awal. Perubahan bunga (mis. setelah masa fix) dicatat di detail KPR.</string>
+    <string name="mortgage_rate_invalid">Isi angka 0–100, mis. 7,25</string>
+    <string name="mortgage_payment_preview">Perkiraan cicilan: %1$s per bulan.</string>
+    <string name="mortgage_edit_note">Jadwal dihitung ulang; tanda lunas dan prabayar tetap tersimpan.</string>
+    <string name="mortgage_delete_title">Hapus KPR ini?</string>
+    <string name="mortgage_remaining">Sisa pokok</string>
+    <string name="mortgage_total_interest">Total bunga (seluruh tenor)</string>
+    <string name="mortgage_next_long">Angsuran berikutnya %1$s sebesar %2$s. Lunas %3$s.</string>
+    <string name="mortgage_mark_paid">Tandai %1$s lunas</string>
+    <string name="mortgage_prepay">Prabayar</string>
+    <string name="mortgage_rate_change">Ubah bunga</string>
+    <string name="mortgage_prepayments">Prabayar</string>
+    <string name="mortgage_rates">Periode bunga</string>
+    <string name="mortgage_rate_initial">Bunga awal</string>
+    <string name="mortgage_rate_from">Berlaku mulai bulan ini</string>
+    <string name="mortgage_schedule">Jadwal angsuran</string>
+    <string name="mortgage_schedule_hint">Ketuk satu bulan untuk menandai lunas atau membatalkannya.</string>
+    <string name="mortgage_show_all">Tampilkan semua %1$d bulan</string>
+    <string name="schedule_split">Pokok %1$s · bunga %2$s</string>
+    <string name="schedule_prepaid">prabayar %1$s</string>
+    <string name="schedule_balance">sisa %1$s</string>
+    <string name="schedule_recalc_body">Jadwal angsuran akan dihitung ulang tanpa catatan ini.</string>
+    <string name="prepay_help">Pelunasan sebagian pokok. Bank biasanya menawarkan dua pilihan setelahnya:</string>
+    <string name="prepay_effect_tenor">Tenor dipangkas</string>
+    <string name="prepay_effect_installment">Cicilan turun</string>
+    <string name="prepay_over">Maksimal %1$s (sisa pokok)</string>
+    <string name="prepay_bank_side">Efek ke bank</string>
+    <string name="prepay_principal_down">Pokok berkurang</string>
+    <string name="prepay_you_side">Efek ke kamu</string>
+    <string name="prepay_interest_saved">Bunga yang dihemat</string>
+    <plurals name="prepay_months_cut">
+        <item quantity="other">Lunas %1$d bulan lebih cepat</item>
+    </plurals>
+    <string name="prepay_payment_change">Cicilan turun dari %1$s menjadi %2$s</string>
+    <string name="prepay_delete_title">Hapus prabayar ini?</string>
+    <string name="rate_delete_title">Hapus perubahan bunga ini?</string>
+    <string name="rate_change_help">Bunga baru berlaku mulai bulan yang dipilih; cicilan dihitung ulang untuk sisa tenor.</string>
+    <string name="rate_change_from">Berlaku mulai</string>
+
+    <!-- Utang-piutang -->
+    <string name="debt_receivables">Piutang</string>
+    <string name="debt_borrowings">Utang</string>
+    <string name="debt_kind_receivable">Saya meminjamkan</string>
+    <string name="debt_kind_borrowing">Saya meminjam</string>
+    <string name="receivables_empty_title">Tidak ada yang berutang padamu</string>
+    <string name="receivables_empty_body">Catat uang yang kamu pinjamkan supaya tidak lupa menagihnya.</string>
+    <string name="borrowings_empty_title">Kamu tidak punya utang</string>
+    <string name="borrowings_empty_body">Catat pinjaman dari teman atau keluarga beserta jatuh temponya.</string>
+    <string name="add_receivable">Catat piutang</string>
+    <string name="add_borrowing">Catat utang</string>
+    <string name="receivables_total">Belum kembali</string>
+    <string name="borrowings_total">Belum dibayar</string>
+    <plurals name="debts_open">
+        <item quantity="other">%1$d belum lunas</item>
+    </plurals>
+    <string name="debt_total_principal">Total dipinjam</string>
+    <string name="debt_returned">Sudah kembali</string>
+    <string name="debt_paid_back">Sudah dibayar</string>
+    <string name="debt_not_counted">Tidak dihitung di kekayaan</string>
+    <string name="debt_not_counted_long">Tidak dihitung di kekayaan bersih.</string>
+    <string name="debt_of_principal">dari %1$s</string>
+    <string name="debt_settled">Lunas</string>
+    <string name="debt_due_on">Jatuh tempo %1$s</string>
+    <string name="receivable_outstanding">Belum kembali</string>
+    <string name="borrowing_outstanding">Belum dibayar</string>
+    <string name="receivable_record_return">Catat pengembalian</string>
+    <string name="borrowing_record_payment">Catat pembayaran</string>
+    <string name="receivable_lend_more">Pinjamkan lagi</string>
+    <string name="borrowing_borrow_more">Pinjam lagi</string>
+    <string name="receivable_event_lent">Dipinjamkan</string>
+    <string name="receivable_event_returned">Dikembalikan</string>
+    <string name="borrowing_event_borrowed">Dipinjam</string>
+    <string name="borrowing_event_paid">Dibayar</string>
+    <string name="debt_history">Riwayat</string>
+    <string name="debt_pay_over">Maksimal %1$s (sisa)</string>
+    <string name="receivable_delete_title">Hapus piutang ini?</string>
+    <string name="borrowing_delete_title">Hapus utang ini?</string>
+    <string name="debt_delete_body">Catatan ini dan seluruh riwayat pembayarannya dihapus. Kekayaan bersih dihitung ulang.</string>
+    <string name="debt_event_delete_body">Catatan ini dihapus dan sisanya dihitung ulang.</string>
+    <string name="debt_form_edit">Ubah catatan</string>
+    <string name="receivable_person">Siapa yang meminjam</string>
+    <string name="borrowing_lender">Pinjam dari siapa</string>
+    <string name="debt_edit_amount_hint">Untuk mengubah nominal, catat pinjaman tambahan atau pembayaran dari halaman detail.</string>
+    <string name="debt_has_due">Ada jatuh tempo</string>
+    <string name="debt_due_date">Tanggal jatuh tempo</string>
+    <string name="debt_remind">Ingatkan</string>
+    <string name="debt_remind_on_day">Pada hari jatuh tempo</string>
+    <plurals name="debt_remind_before">
+        <item quantity="other">%1$d hari sebelumnya dan pada harinya</item>
+    </plurals>
+    <string name="debt_remind_hint">Butuh pengingat tagihan aktif (Tagihan → Pengingat).</string>
+    <string name="debt_exclude">Jangan hitung di kekayaan bersih</string>
+    <string name="debt_exclude_desc">Mis. pinjaman yang belum tentu kembali.</string>
+
+    <!-- Notifikasi -->
+    <string name="notif_receivable_today">Piutang %1$s jatuh tempo hari ini</string>
+    <string name="notif_borrowing_today">Utang ke %1$s jatuh tempo hari ini</string>
+    <plurals name="notif_receivable_soon">
+        <item quantity="other">Piutang %2$s jatuh tempo %1$d hari lagi</item>
+    </plurals>
+    <plurals name="notif_borrowing_soon">
+        <item quantity="other">Utang ke %2$s jatuh tempo %1$d hari lagi</item>
+    </plurals>
+</resources>

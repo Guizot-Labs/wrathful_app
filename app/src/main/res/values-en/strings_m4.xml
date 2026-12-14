@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- General M4 -->
+    <string name="goals_title">Goals</string>
+    <string name="loans_title">Loans</string>
+    <string name="debts_title">Lent &amp; borrowed</string>
+    <string name="per_month_suffix">/ month</string>
+    <string name="show_less">Show less</string>
+    <string name="chip_half">Half</string>
+    <string name="chip_full">Full</string>
+    <string name="record_delete_title">Delete this record?</string>
+    <string name="rate_percent">%1$s%%</string>
+
+    <!-- Add -->
+    <string name="add_goal">Add goal</string>
+    <string name="add_goal_desc">A savings target with progress</string>
+    <string name="add_installment">Add installment</string>
+    <string name="add_installment_desc">Fixed monthly payments (phone, bike, pay later)</string>
+    <string name="add_mortgage">Add mortgage</string>
+    <string name="add_mortgage_desc">Home loan with interest and a payment schedule</string>
+    <string name="add_debt">Record lent or borrowed</string>
+    <string name="add_debt_desc">Money you lent or borrowed</string>
+
+    <!-- Net worth -->
+    <string name="nw_receivables">Owed to you</string>
+    <string name="nw_borrowings">You owe</string>
+    <string name="nw_loans">Loans remaining</string>
+    <string name="to_be_paid_back">To be paid back to you</string>
+    <string name="bills_loans_section">Loan payments this month</string>
+
+    <!-- Goals -->
+    <string name="goals_empty_title">No goals yet</string>
+    <string name="goals_empty_body">Set a target — emergency fund, holiday, down payment — and log each deposit to see when you\'ll get there.</string>
+    <string name="goals_total_saved">Saved across all goals</string>
+    <string name="goals_total_target">Total target</string>
+    <string name="goals_total_left">Still needed</string>
+    <plurals name="goals_reached">
+        <item quantity="one">%1$d reached</item>
+        <item quantity="other">%1$d reached</item>
+    </plurals>
+    <string name="goal_reached">Reached</string>
+    <string name="goal_eta">Expected by %1$s</string>
+    <string name="goal_eta_long">At your 3-month average, you\'ll reach this goal around %1$s.</string>
+    <string name="goal_needed">Set aside %1$s a month to reach it by %2$s.</string>
+    <string name="goal_no_estimate">No deposits in the last 3 months, so there\'s no date estimate yet.</string>
+    <string name="goal_of_target">of %1$s</string>
+    <string name="goal_saved">Saved</string>
+    <string name="goal_target">Target</string>
+    <string name="goal_remaining">Still needed</string>
+    <string name="goal_monthly_avg">Average deposit</string>
+    <string name="goal_deposit">Deposit</string>
+    <string name="goal_withdraw">Withdraw</string>
+    <string name="goal_withdraw_over">At most %1$s (what you\'ve saved)</string>
+    <string name="goal_history">History</string>
+    <string name="goal_history_empty">No deposits yet.</string>
+    <string name="goal_delete_title">Delete this goal?</string>
+    <string name="goal_delete_body">The goal and its deposit history are deleted. Your actual money isn\'t affected.</string>
+    <string name="goal_entry_delete_body">This deposit is removed and the goal\'s progress is recalculated.</string>
+    <string name="goal_form_edit">Edit goal</string>
+    <string name="goal_name">Goal name</string>
+    <string name="goal_starting">Already saved (optional)</string>
+    <string name="goal_starting_hint">Recorded as a first deposit today.</string>
+    <string name="goal_has_date">Has a target date</string>
+    <string name="goal_has_date_desc">Used to work out how much to set aside each month.</string>
+    <string name="goal_target_date">Target date</string>
+
+    <!-- Loans -->
+    <string name="loans_empty_title">No installments or mortgages</string>
+    <string name="loans_empty_body">Track monthly installments and your mortgage so remaining debt, this month\'s payments and your net worth stay accurate.</string>
+    <string name="loans_remaining">Left to pay</string>
+    <string name="loans_month_done">All paid this month</string>
+    <string name="loans_due_this_month">Due this month</string>
+    <string name="loans_paid_this_month">Paid this month</string>
+    <string name="mortgage_section">Mortgages</string>
+    <string name="installment_section">Installments</string>
+    <string name="loan_done">Paid off</string>
+    <string name="loan_next_date">Next %1$s</string>
+    <string name="loan_remaining_short">left</string>
+    <string name="loan_months_progress">%1$d/%2$d months</string>
+    <string name="loan_monthly">Monthly payment</string>
+    <string name="loan_tenor_months">Term (months)</string>
+    <string name="loan_tenor_invalid">Enter 1–600 months</string>
+    <string name="loan_tenor_years">%1$d years %2$d months</string>
+    <string name="loan_first_month">First payment month</string>
+    <string name="loan_paid_count">Already paid (months)</string>
+    <string name="loan_paid_invalid">Can\'t be more than the term</string>
+    <string name="loan_paid_count_hint">For loans already running: the first months are marked paid.</string>
+    <string name="loan_delete_body">This loan and its payment history are removed from Wrathful. Net worth is recalculated.</string>
+    <string name="installment_form_edit">Edit installment</string>
+    <string name="installment_name">Installment name</string>
+    <string name="installment_provider">Provider (optional)</string>
+    <string name="installment_summary">Total %1$s, last payment %2$s.</string>
+    <string name="installment_delete_title">Delete this installment?</string>
+    <string name="mortgage_form_edit">Edit mortgage</string>
+    <string name="mortgage_property">Property name</string>
+    <string name="mortgage_bank">Bank</string>
+    <string name="mortgage_loan">Loan amount</string>
+    <string name="mortgage_rate">Annual interest (%)</string>
+    <string name="mortgage_rate_hint">Starting rate. Rate changes (e.g. after a fixed period) are added in the mortgage details.</string>
+    <string name="mortgage_rate_invalid">Enter 0–100, e.g. 7.25</string>
+    <string name="mortgage_payment_preview">Estimated payment: %1$s a month.</string>
+    <string name="mortgage_edit_note">The schedule is recalculated; paid months and prepayments are kept.</string>
+    <string name="mortgage_delete_title">Delete this mortgage?</string>
+    <string name="mortgage_remaining">Principal remaining</string>
+    <string name="mortgage_total_interest">Total interest (full term)</string>
+    <string name="mortgage_next_long">Next payment %1$s: %2$s. Paid off %3$s.</string>
+    <string name="mortgage_mark_paid">Mark %1$s paid</string>
+    <string name="mortgage_prepay">Prepay</string>
+    <string name="mortgage_rate_change">Change rate</string>
+    <string name="mortgage_prepayments">Prepayments</string>
+    <string name="mortgage_rates">Interest periods</string>
+    <string name="mortgage_rate_initial">Starting rate</string>
+    <string name="mortgage_rate_from">From this month</string>
+    <string name="mortgage_schedule">Payment schedule</string>
+    <string name="mortgage_schedule_hint">Tap a month to mark it paid or undo it.</string>
+    <string name="mortgage_show_all">Show all %1$d months</string>
+    <string name="schedule_split">Principal %1$s · interest %2$s</string>
+    <string name="schedule_prepaid">prepaid %1$s</string>
+    <string name="schedule_balance">%1$s left</string>
+    <string name="schedule_recalc_body">The payment schedule will be recalculated without this record.</string>
+    <string name="prepay_help">Pay off part of the principal. Banks usually offer one of two options afterwards:</string>
+    <string name="prepay_effect_tenor">Shorter term</string>
+    <string name="prepay_effect_installment">Lower payment</string>
+    <string name="prepay_over">At most %1$s (principal remaining)</string>
+    <string name="prepay_bank_side">Effect for the bank</string>
+    <string name="prepay_principal_down">Principal reduced</string>
+    <string name="prepay_you_side">Effect for you</string>
+    <string name="prepay_interest_saved">Interest saved</string>
+    <plurals name="prepay_months_cut">
+        <item quantity="one">Paid off %1$d month sooner</item>
+        <item quantity="other">Paid off %1$d months sooner</item>
+    </plurals>
+    <string name="prepay_payment_change">Payment drops from %1$s to %2$s</string>
+    <string name="prepay_delete_title">Delete this prepayment?</string>
+    <string name="rate_delete_title">Delete this rate change?</string>
+    <string name="rate_change_help">The new rate applies from the chosen month; the payment is recalculated for the remaining term.</string>
+    <string name="rate_change_from">Applies from</string>
+
+    <!-- Lent & borrowed -->
+    <string name="debt_receivables">Owed to me</string>
+    <string name="debt_borrowings">I owe</string>
+    <string name="debt_kind_receivable">I lent</string>
+    <string name="debt_kind_borrowing">I borrowed</string>
+    <string name="receivables_empty_title">Nobody owes you</string>
+    <string name="receivables_empty_body">Record money you lend so you don\'t forget to ask for it back.</string>
+    <string name="borrowings_empty_title">You don\'t owe anyone</string>
+    <string name="borrowings_empty_body">Record loans from friends or family along with when they\'re due.</string>
+    <string name="add_receivable">Record money lent</string>
+    <string name="add_borrowing">Record money borrowed</string>
+    <string name="receivables_total">Not yet returned</string>
+    <string name="borrowings_total">Not yet paid</string>
+    <plurals name="debts_open">
+        <item quantity="one">%1$d open</item>
+        <item quantity="other">%1$d open</item>
+    </plurals>
+    <string name="debt_total_principal">Total lent</string>
+    <string name="debt_returned">Returned</string>
+    <string name="debt_paid_back">Paid back</string>
+    <string name="debt_not_counted">Not in net worth</string>
+    <string name="debt_not_counted_long">Not counted in net worth.</string>
+    <string name="debt_of_principal">of %1$s</string>
+    <string name="debt_settled">Settled</string>
+    <string name="debt_due_on">Due %1$s</string>
+    <string name="receivable_outstanding">Not yet returned</string>
+    <string name="borrowing_outstanding">Not yet paid</string>
+    <string name="receivable_record_return">Record return</string>
+    <string name="borrowing_record_payment">Record payment</string>
+    <string name="receivable_lend_more">Lend more</string>
+    <string name="borrowing_borrow_more">Borrow more</string>
+    <string name="receivable_event_lent">Lent</string>
+    <string name="receivable_event_returned">Returned</string>
+    <string name="borrowing_event_borrowed">Borrowed</string>
+    <string name="borrowing_event_paid">Paid</string>
+    <string name="debt_history">History</string>
+    <string name="debt_pay_over">At most %1$s (remaining)</string>
+    <string name="receivable_delete_title">Delete this record of money lent?</string>
+    <string name="borrowing_delete_title">Delete this record of money borrowed?</string>
+    <string name="debt_delete_body">This record and its payment history are deleted. Net worth is recalculated.</string>
+    <string name="debt_event_delete_body">This entry is removed and the balance recalculated.</string>
+    <string name="debt_form_edit">Edit record</string>
+    <string name="receivable_person">Who borrowed</string>
+    <string name="borrowing_lender">Borrowed from</string>
+    <string name="debt_edit_amount_hint">To change the amount, record more lending or a payment from the details page.</string>
+    <string name="debt_has_due">Has a due date</string>
+    <string name="debt_due_date">Due date</string>
+    <string name="debt_remind">Remind me</string>
+    <string name="debt_remind_on_day">On the due date</string>
+    <plurals name="debt_remind_before">
+        <item quantity="one">%1$d day before and on the day</item>
+        <item quantity="other">%1$d days before and on the day</item>
+    </plurals>
+    <string name="debt_remind_hint">Needs bill reminders turned on (Bills → Reminders).</string>
+    <string name="debt_exclude">Don\'t count in net worth</string>
+    <string name="debt_exclude_desc">E.g. money you may not get back.</string>
+
+    <!-- Notifications -->
+    <string name="notif_receivable_today">%1$s\'s repayment is due today</string>
+    <string name="notif_borrowing_today">Your payment to %1$s is due today</string>
+    <plurals name="notif_receivable_soon">
+        <item quantity="one">%2$s\'s repayment is due in %1$d day</item>
+        <item quantity="other">%2$s\'s repayment is due in %1$d days</item>
+    </plurals>
+    <plurals name="notif_borrowing_soon">
+        <item quantity="one">Your payment to %2$s is due in %1$d day</item>
+        <item quantity="other">Your payment to %2$s is due in %1$d days</item>
+    </plurals>
+</resources>
