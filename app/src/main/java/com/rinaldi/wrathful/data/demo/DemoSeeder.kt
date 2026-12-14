@@ -19,6 +19,7 @@ import com.rinaldi.wrathful.data.repository.CardRepository
 import com.rinaldi.wrathful.data.repository.EntryInput
 import com.rinaldi.wrathful.data.repository.NetWorthRepository
 import com.rinaldi.wrathful.data.repository.DebtInput
+import com.rinaldi.wrathful.data.repository.AutomationRepository
 import com.rinaldi.wrathful.data.repository.DebtRepository
 import com.rinaldi.wrathful.data.repository.GoalInput
 import com.rinaldi.wrathful.data.repository.GoalRepository
@@ -54,6 +55,7 @@ class DemoSeeder @Inject constructor(
     private val goals: GoalRepository,
     private val loans: LoanRepository,
     private val debts: DebtRepository,
+    private val automation: AutomationRepository,
     private val preferences: UserPreferencesRepository,
     private val clock: Clock,
 ) {
@@ -138,6 +140,7 @@ class DemoSeeder @Inject constructor(
         assets.save(AssetInput(null, "Dompet", AssetCategory.Cash, 750_000, null))
 
         seedFinance(today)
+        seedAutomation()
 
         // Riwayat 90 hari: tren naik pelan dengan naik-turun kecil, berakhir di nilai hari ini.
         val now = netWorth.current.first()
@@ -178,6 +181,31 @@ class DemoSeeder @Inject constructor(
         debts.addEvent(DebtKind.Receivable, andi, -400_000, today.minusDays(6), null)
         debts.save(DebtKind.Receivable, DebtInput(null, "Sinta", null, null, null, false), 350_000, today.minusDays(4))
         debts.save(DebtKind.Borrowing, DebtInput(null, "Kakak", "Pinjam untuk servis motor", today.plusDays(25), 3, false), 2_000_000, today.minusDays(15))
+    }
+
+    /**
+     * M5: dua sumber app + isi kotak "Perlu dicek" yang mewakili semua status: siap (kategori sudah
+     * dipelajari & kartu cocok), perlu pilih kategori, bacaan perlu dicek, dan kemungkinan duplikat.
+     * Teks notifikasinya sintetis (bukan teks asli bank).
+     */
+    private suspend fun seedAutomation() {
+        automation.setSource("com.bca", "BCA", enabled = true)
+        automation.setSource("com.gojek.gopay", "GoPay", enabled = true)
+        val now = clock.instant()
+        fun hoursAgo(h: Long) = now.minusSeconds(h * 3_600)
+
+        // Dikonfirmasi lebih dulu → kategori KOPI KENANGAN dipelajari (Makanan).
+        automation.ingest("com.bca", "Transaksi Kartu Kredit", "Transaksi kartu kredit ****4821 sebesar Rp 68.000 di KOPI KENANGAN berhasil.", hoursAgo(50))
+            ?.let { automation.confirm(it.id, Category.Food) }
+        // Siap: merchant dikenal + kartu Platinum (4821) cocok.
+        automation.ingest("com.bca", "Transaksi Kartu Kredit", "Transaksi kartu kredit ****4821 sebesar Rp 54.000 di KOPI KENANGAN berhasil.", hoursAgo(2))
+        // Perlu pilih kategori, lalu notifikasi yang sama terkirim dua kali → mungkin duplikat.
+        val qris = "Kamu bayar Rp35.000 ke Warung Sate Pak Kumis pakai QRIS"
+        automation.ingest("com.gojek.gopay", "Pembayaran berhasil", qris, hoursAgo(5))
+        automation.ingest("com.gojek.gopay", "Pembayaran berhasil", qris, hoursAgo(5).plusSeconds(40))
+        // Bacaan perlu dicek: merchant tidak tertulis / top up bisa masuk atau keluar.
+        automation.ingest("com.bca", "Transaksi Debit", "Transaksi debit Rp 150.000 berhasil", hoursAgo(8))
+        automation.ingest("com.gojek.gopay", null, "Top up Rp200.000 berhasil ke saldo kamu", hoursAgo(26))
     }
 
     private data class E(val daysAgo: Long, val category: Category, val amount: Long, val description: String, val card: String?)

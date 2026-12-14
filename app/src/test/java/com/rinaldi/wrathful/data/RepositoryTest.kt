@@ -245,7 +245,7 @@ class RepositoryTest {
     @Test fun `data demo konsisten lalu bisa dihapus total`() = runBlocking {
         val appData = AppDataRepository(db, prefs)
         assertFalse(appData.hasAnyData())
-        DemoSeeder(db, cards, spending, bills, budgets, assets, netWorth, goals, loans, debts, prefs, clock).seed()
+        DemoSeeder(db, cards, spending, bills, budgets, assets, netWorth, goals, loans, debts, automation, prefs, clock).seed()
 
         assertTrue(appData.hasAnyData())
         val p = prefs.preferences.first()
@@ -272,6 +272,11 @@ class RepositoryTest {
         assertEquals(800_000L + 350_000L, b.receivables)
         assertEquals(2_000_000L, b.borrowings)
         assertTrue(b.loans > 0)
+        // M5: 5 transaksi tertunda, satu di antaranya siap (kategori dipelajari + kartu cocok).
+        val pending = automation.pending.first()
+        assertEquals(5, pending.size)
+        assertEquals(1, pending.count { it.isReady })
+        assertEquals(1, pending.count { it.possibleDuplicate })
 
         appData.wipeAll()
         assertFalse(appData.hasAnyData())
