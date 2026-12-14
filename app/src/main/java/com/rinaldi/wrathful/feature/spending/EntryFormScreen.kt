@@ -1,0 +1,196 @@
+package com.rinaldi.wrathful.feature.spending
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
+import com.rinaldi.wrathful.R
+import com.rinaldi.wrathful.core.designsystem.component.AmountInput
+import com.rinaldi.wrathful.core.designsystem.component.ChipGrid
+import com.rinaldi.wrathful.core.designsystem.component.ChipOption
+import com.rinaldi.wrathful.core.designsystem.component.ConfirmDeleteDialog
+import com.rinaldi.wrathful.core.designsystem.component.DateInput
+import com.rinaldi.wrathful.core.designsystem.component.FormNote
+import com.rinaldi.wrathful.core.designsystem.component.FormScreen
+import com.rinaldi.wrathful.core.designsystem.component.SegmentedInput
+import com.rinaldi.wrathful.core.designsystem.component.SelectInput
+import com.rinaldi.wrathful.core.designsystem.component.TextInput
+import com.rinaldi.wrathful.core.model.Category
+import com.rinaldi.wrathful.core.model.EntryType
+import com.rinaldi.wrathful.core.money.Currency
+import com.rinaldi.wrathful.core.ui.label
+import com.rinaldi.wrathful.core.ui.visual
+import com.rinaldi.wrathful.data.db.entity.CreditLineEntity
+import com.rinaldi.wrathful.data.preferences.UserPreferencesRepository
+import com.rinaldi.wrathful.data.repository.AutomationRepository
+import com.rinaldi.wrathful.data.repository.CardRepository
+import com.rinaldi.wrathful.data.repository.EntryInput
+import com.rinaldi.wrathful.data.repository.SpendingRepository
+import com.rinaldi.wrathful.domain.AmountParser
+import com.rinaldi.wrathful.ui.EntryFormKey
+import com.rinaldi.wrathful.ui.ShellActions
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import java.time.Clock
+import java.time.LocalDate
+
+@HiltViewModel(assistedFactory = EntryFormViewModel.Factory::class)
+class EntryFormViewModel @AssistedInject constructor(
+    @Assisted private val key: EntryFormKey,
+    private val spending: SpendingRepository,
+    cards: CardRepository,
+    private val preferences: UserPreferencesRepository,
+    private val automation: AutomationRepository,
+    clock: Clock,
+) : ViewModel() {
+
+    @AssistedFactory interface Factory { fun create(key: EntryFormKey): EntryFormViewModel }
+
+    val isEdit = key.entryId != null
+    var type by mutableStateOf(if (key.income) EntryType.Income else EntryType.Expense)
+        private set
+    var amountText by mutableStateOf("")
+    var category by mutableStateOf(if (key.income) Category.Salary else Category.Food)
+    var description by mutableStateOf("")
+    var date by mutableStateOf(LocalDate.now(clock))
+    var cardId by mutableStateOf(key.cardId)
+    /** Mata uang entri: utama untuk entri baru, asli untuk entri lama. */
+    var currency by mutableStateOf<Currency?>(null)
+        private set
+    var isForeign by mutableStateOf(false)
+        private set
+    var showErrors by mutableStateOf(false)
+    var done by mutableStateOf(false)
+        private set
+
+    val cards: StateFlow<List<CreditLineEntity>> = cards.wallet.map { w -> w.cards.map { it.card } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    init {
+        viewModelScope.launch {
+            val main = preferences.preferences.first().mainCurrency
+            val entry = key.entryId?.let { spending.get(it) }
+            val pending = if (entry == null) key.pendingId?.let { automation.getPending(it) } else null
+            if (pending != null) {
+                // Dari catat otomatis: isi dengan hasil bacaan notifikasi, pengguna tinggal mengoreksi.
+                currency = main
+                type = pending.type
+                amountText = AmountParser.toInput(pending.amount, main)
+                category = pending.category?.let(Category::of)?.takeIf { it.type == pending.type } ?: Category.forType(pending.type).last()
+                description = pending.merchant.orEmpty()
+                date = pending.occurredOn
+                cardId = pending.creditLineId.takeIf { pending.type == EntryType.Expense }
+            } else if (entry == null) {
+                currency = main
+            } else {
+                val c = Currency.fromCode(entry.currency)
+                currency = c
+                isForeign = c != main
+                type = entry.type
+                amountText = AmountParser.toInput(entry.amount, c)
+                category = Category.of(entry.category)
+                description = entry.description.orEmpty()
+                date = entry.occurredOn
+                cardId = entry.creditLineId
+            }
+        }
+    }
+
+    fun changeType(t: EntryType) {
+        if (t == type) return
+        type = t
+        // Kategori harus cocok dengan jenis; pemasukan tidak dibayar dengan kartu.
+        if (category.type != t) category = Category.forType(t).first()
+        if (t == EntryType.Income) cardId = null
+    }
+
+    fun amount(): Long? = currency?.let { c -> AmountParser.parse(amountText, c)?.takeIf { it > 0 } }
+
+    fun save() {
+        showErrors = true
+        val amount = amount() ?: return
+        viewModelScope.launch {
+            spending.save(EntryInput(key.entryId, type, amount, category.key, description, date, if (type == EntryType.Expense) cardId else null))
+            key.pendingId?.let { automation.completeFromForm(it, description, category) }
+            done = true
+        }
+    }
+
+    fun delete() = viewModelScope.launch {
+        key.entryId?.let { spending.delete(it) }
+        done = true
+    }
+}
+
+@Composable
+fun EntryFormScreen(key: EntryFormKey, actions: ShellActions) {
+    val vm = hiltViewModel<EntryFormViewModel, EntryFormViewModel.Factory>(creationCallback = { it.create(key) })
+    val cards by vm.cards.collectAsStateWithLifecycle()
+    var confirmDelete by rememberSaveable { mutableStateOf(false) }
+    val currency = vm.currency ?: return
+
+    LaunchedEffect(vm.done) { if (vm.done) actions.back() }
+
+    val selectedCard = cards.firstOrNull { it.id == vm.cardId }
+
+    FormScreen(
+        title = stringResource(if (vm.isEdit) R.string.entry_form_edit else R.string.entry_form_new),
+        onBack = actions.back,
+        onSave = vm::save,
+        onDelete = if (vm.isEdit) ({ confirmDelete = true }) else null,
+    ) {
+        SegmentedInput(EntryType.entries, vm.type, { stringResource(it.label) }, vm::changeType)
+        AmountInput(
+            vm.amountText, { vm.amountText = it }, stringResource(R.string.field_amount), currency,
+            error = if (vm.showErrors && vm.amount() == null) stringResource(R.string.field_amount_invalid) else null,
+        )
+        if (vm.isForeign) FormNote(stringResource(R.string.entry_foreign_note, currency.code))
+        ChipGrid(
+            label = stringResource(R.string.field_category),
+            options = Category.forType(vm.type).map { ChipOption(it, stringResource(it.visual.label), it.visual.icon, it.visual.color) },
+            selected = vm.category,
+            onSelect = { vm.category = it },
+        )
+        TextInput(vm.description, { vm.description = it }, stringResource(R.string.field_description), maxLength = 80)
+        DateInput(vm.date, { vm.date = it }, stringResource(R.string.field_date))
+        if (vm.type == EntryType.Expense && cards.isNotEmpty()) {
+            SelectInput(
+                label = stringResource(R.string.entry_paid_with),
+                options = listOf<String?>(null) + cards.map { it.id },
+                selected = vm.cardId,
+                optionLabel = { id ->
+                    val c = cards.firstOrNull { it.id == id }
+                    if (c == null) stringResource(R.string.entry_paid_cash)
+                    else listOfNotNull(c.bankName, c.productName, c.last4?.let { "•••• $it" }).joinToString(" · ")
+                },
+                onSelect = { vm.cardId = it },
+                supporting = if (selectedCard?.type?.hasLimit == true) stringResource(R.string.entry_card_limit_note) else null,
+            )
+        }
+    }
+
+    if (confirmDelete) {
+        val cardName = selectedCard?.takeIf { it.type.hasLimit }?.bankName
+        ConfirmDeleteDialog(
+            title = stringResource(R.string.entry_delete_title),
+            body = if (cardName != null) stringResource(R.string.entry_delete_body_card, cardName) else stringResource(R.string.entry_delete_body),
+            onConfirm = { confirmDelete = false; vm.delete() },
+            onDismiss = { confirmDelete = false },
+        )
+    }
+}
