@@ -38,6 +38,9 @@ import com.rinaldi.wrathful.data.repository.isReady
 import org.junit.Assert.assertFalse
 import com.rinaldi.wrathful.data.repository.NetWorthRepository
 import com.rinaldi.wrathful.core.model.Category
+import com.rinaldi.wrathful.data.repository.CategoryInput
+import com.rinaldi.wrathful.data.repository.CategoryRepository
+import com.rinaldi.wrathful.data.repository.monthKey
 import java.time.YearMonth
 import com.rinaldi.wrathful.domain.Period
 import kotlinx.coroutines.flow.first
@@ -79,6 +82,7 @@ class RepositoryTest {
     private lateinit var debts: DebtRepository
     private lateinit var goals: GoalRepository
     private lateinit var automation: AutomationRepository
+    private lateinit var categories: CategoryRepository
 
     private val clock = Clock.fixed(Instant.parse("2027-01-15T03:00:00Z"), ZoneId.of("Asia/Jakarta"))
     private val today = LocalDate.of(2027, 1, 15)
@@ -97,7 +101,58 @@ class RepositoryTest {
         goals = GoalRepository(db, clock)
         budgets = BudgetRepository(db, prefs, loans, clock)
         netWorth = NetWorthRepository(db, assets, cards, loans, debts, clock)
-        automation = AutomationRepository(db, spending, prefs, clock)
+        categories = CategoryRepository(db, clock)
+        automation = AutomationRepository(db, spending, prefs, categories, clock)
+    }
+
+    // ---------------------------------------------------------------- Kategori
+
+    @Test fun `kategori buatan pengguna tampil di jenisnya dan bisa dihapus dengan memindah data`() = runBlocking {
+        val coffee = categories.save(CategoryInput(null, EntryType.Expense, "Kopi", "cafe", "amber"))
+        val c = categories.current()
+        assertEquals("Kopi", c[coffee].name)
+        assertTrue(c.visible(EntryType.Expense).any { it.key == coffee })
+        assertTrue(c.visible(EntryType.Income).none { it.key == coffee })
+
+        val dec = YearMonth.of(2026, 12)
+        spending.save(EntryInput(null, EntryType.Expense, 30_000, coffee, "Latte", today, null))
+        val billId = bills.save(BillInput(null, "Langganan kopi", 100_000, coffee, BillFrequency.Monthly, 5, null, false, null))
+        budgets.setBudget(dec, coffee, 200_000, rollover = false)
+        budgets.setBudget(dec, Category.Food.key, 1_000_000, rollover = false)
+        assertEquals(3, categories.usageCount(coffee))
+
+        categories.delete(coffee, Category.Food.key)
+
+        assertTrue(coffee !in categories.current())
+        assertEquals(Category.Food.key, db.spendingDao().getAll().single().category)
+        assertEquals(Category.Food.key, db.billDao().get(billId)!!.category)
+        // Budget kopi digabung ke budget makan di bulan yang sama.
+        val decBudgets = db.budgetDao().getForMonth(monthKey(dec))
+        assertEquals(listOf(Category.Food.key to 1_200_000L), decBudgets.map { it.categoryKey to it.amount })
+    }
+
+    @Test fun `kategori bawaan bisa diganti nama, disembunyikan, dan diurutkan tapi tidak dihapus`() = runBlocking {
+        categories.save(CategoryInput(Category.Food.key, EntryType.Expense, "Jajan", "cafe", "rose"))
+        categories.setHidden(Category.Transport.key, true)
+        var c = categories.current()
+        assertEquals("Jajan", c[Category.Food.key].name)
+        assertEquals("cafe", c[Category.Food.key].icon)
+        assertTrue(c.visible(EntryType.Expense).none { it.key == Category.Transport.key })
+        // Pilihan saat ini tetap ada walau disembunyikan.
+        assertTrue(c.visible(EntryType.Expense, keep = Category.Transport.key).any { it.key == Category.Transport.key })
+
+        val reversed = c.ofType(EntryType.Expense).map { it.key }.reversed()
+        categories.reorder(EntryType.Expense, reversed)
+        c = categories.current()
+        assertEquals(reversed, c.ofType(EntryType.Expense).map { it.key })
+        assertEquals(Category.OtherExpense.key, c.first(EntryType.Expense).key)
+
+        categories.resetBuiltin(Category.Food.key)
+        assertNull(categories.current()[Category.Food.key].name)
+        assertEquals("restaurant", categories.current()[Category.Food.key].icon)
+
+        val failed = runCatching { categories.delete(Category.Food.key, Category.Groceries.key) }
+        assertTrue(failed.isFailure)
     }
 
     @After fun tearDown() = db.close()
@@ -192,8 +247,8 @@ class RepositoryTest {
         prefs.setBudgetStartDay(25)
         val nov = YearMonth.of(2026, 11)
         val dec = YearMonth.of(2026, 12)
-        budgets.setBudget(nov, Category.Food, 1_000_000, rollover = true)
-        budgets.setBudget(dec, Category.Food, 1_000_000, rollover = true)
+        budgets.setBudget(nov, Category.Food.key, 1_000_000, rollover = true)
+        budgets.setBudget(dec, Category.Food.key, 1_000_000, rollover = true)
         // 20 Des masuk periode 25 Nov–24 Des (bulan-awal November), 26 Des masuk periode Desember.
         spending.save(EntryInput(null, EntryType.Expense, 700_000, "food", null, LocalDate.of(2026, 12, 20), null))
         spending.save(EntryInput(null, EntryType.Expense, 150_000, "food", null, LocalDate.of(2026, 12, 26), null))
@@ -206,18 +261,18 @@ class RepositoryTest {
         assertEquals(150_000L, food.spent)
         assertEquals(1_150_000L, food.remaining)
         assertEquals(240_000L, o.totalSpent) // semua belanja periode, termasuk yang belum ber-budget
-        assertEquals(listOf(Category.Transport to 90_000L), o.unbudgeted)
+        assertEquals(listOf(Category.Transport.key to 90_000L), o.unbudgeted)
     }
 
     @Test fun `salin bulan lalu tidak menimpa budget yang sudah ada`() = runBlocking {
         val dec = YearMonth.of(2026, 12)
         val jan = YearMonth.of(2027, 1)
-        budgets.setBudget(dec, Category.Food, 1_000_000, rollover = false)
-        budgets.setBudget(dec, Category.Transport, 400_000, rollover = true)
+        budgets.setBudget(dec, Category.Food.key, 1_000_000, rollover = false)
+        budgets.setBudget(dec, Category.Transport.key, 400_000, rollover = true)
         assertTrue(budgets.overview(jan).first().canCopyPrevious)
         assertEquals(2, budgets.copyPrevious(jan))
         assertEquals(0, budgets.copyPrevious(jan))
-        assertEquals(setOf(Category.Food, Category.Transport), budgets.overview(jan).first().categories.map { it.category }.toSet())
+        assertEquals(setOf(Category.Food.key, Category.Transport.key), budgets.overview(jan).first().categories.map { it.category }.toSet())
     }
 
     @Test fun `tagihan lunas per periode dan masuk hitungan tagihan mendatang`() = runBlocking {
@@ -288,7 +343,7 @@ class RepositoryTest {
 
     @Test fun `impor CSV mencocokkan kartu dan menambah limit terpakai`() = runBlocking {
         val card = newCard(10_000_000)
-        val transfer = TransferRepository(db, spending, prefs)
+        val transfer = TransferRepository(db, spending, prefs, categories)
         val csv = "date,type,category,amount,currency,description,paid_with\n" +
             "2027-01-10,expense,food,125000,IDR,Makan,bank uji\n" +
             "2027-01-11,income,salary,5000000,IDR,Gaji,\n" +
@@ -385,7 +440,7 @@ class RepositoryTest {
         val card = newCard(10_000_000)
         val text = "Transaksi kartu ****1234 sebesar Rp 125.000 di KOPI KENANGAN pada 15/01"
         val first = automation.ingest("com.bca", null, text, posted)!!
-        automation.confirm(first.id, Category.Food)
+        automation.confirm(first.id, Category.Food.key)
 
         assertEquals(125_000L, usedOf(card))
         val entry = spending.observe(january).first().single()

@@ -65,12 +65,9 @@ enum class Category(override val key: String, val type: EntryType) : Keyed {
     Bonus("bonus", EntryType.Income),
     Investment("investment_income", EntryType.Income),
     Gift("gift", EntryType.Income),
-    OtherIncome("other_income", EntryType.Income);
-
-    companion object {
-        fun of(key: String?): Category = entries.firstOrNull { it.key == key } ?: OtherExpense
-        fun forType(type: EntryType): List<Category> = entries.filter { it.type == type }
-    }
+    OtherIncome("other_income", EntryType.Income),
+    // Kategori bawaan saja. Daftar lengkap (termasuk buatan pengguna, nama/urutan/sembunyi) ada di
+    // [Categories] dari CategoryRepository — pakai itu untuk pilihan di UI dan cek jenis.
 }
 
 enum class AssetCategory(override val key: String) : Keyed {

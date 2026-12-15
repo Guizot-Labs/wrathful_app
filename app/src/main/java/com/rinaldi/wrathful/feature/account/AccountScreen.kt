@@ -18,6 +18,8 @@ import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material.icons.outlined.Science
 import androidx.compose.material.icons.outlined.NotificationsActive
 import com.rinaldi.wrathful.ui.AutomationKey
+import com.rinaldi.wrathful.ui.CategoriesKey
+import androidx.compose.material.icons.outlined.Category
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
@@ -195,6 +197,11 @@ fun AccountScreen(innerPadding: PaddingValues, actions: ShellActions, viewModel:
                 onSelect = viewModel::setBudgetStartDay,
                 supporting = stringResource(R.string.account_cycle_help),
             )
+        }
+        item {
+            ActionRow(Icons.Outlined.Category, stringResource(R.string.cat_manage_title), stringResource(R.string.cat_manage_desc)) {
+                actions.navigate(CategoriesKey)
+            }
         }
         item {
             SwitchRow(

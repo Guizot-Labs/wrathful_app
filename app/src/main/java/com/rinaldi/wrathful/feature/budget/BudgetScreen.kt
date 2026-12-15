@@ -54,12 +54,16 @@ import com.rinaldi.wrathful.core.designsystem.component.SwitchRow
 import com.rinaldi.wrathful.core.designsystem.theme.Shapes
 import com.rinaldi.wrathful.core.designsystem.theme.Spacing
 import com.rinaldi.wrathful.core.designsystem.theme.WrathfulTheme
-import com.rinaldi.wrathful.core.model.Category
+import com.rinaldi.wrathful.core.model.Categories
+import com.rinaldi.wrathful.core.ui.LocalCategories
+import com.rinaldi.wrathful.core.ui.categoryOf
+import com.rinaldi.wrathful.core.ui.iconVector
+import com.rinaldi.wrathful.core.ui.label
+import com.rinaldi.wrathful.core.ui.tint
 import com.rinaldi.wrathful.core.model.EntryType
 import com.rinaldi.wrathful.core.money.Currency
 import com.rinaldi.wrathful.core.ui.periodLabel
 import com.rinaldi.wrathful.core.ui.money
-import com.rinaldi.wrathful.core.ui.visual
 import com.rinaldi.wrathful.data.preferences.UserPreferencesRepository
 import com.rinaldi.wrathful.data.repository.BudgetOverview
 import com.rinaldi.wrathful.data.repository.BudgetRepository
@@ -119,7 +123,7 @@ class BudgetViewModel @javax.inject.Inject constructor(
     fun previous() { offset.value -= 1 }
     fun next() { offset.value += 1 }
 
-    fun save(category: Category, amount: Long, rollover: Boolean) {
+    fun save(category: String, amount: Long, rollover: Boolean) {
         val m = state.value?.overview?.month ?: return
         viewModelScope.launch { repository.setBudget(m, category, amount, rollover) }
     }
@@ -133,7 +137,7 @@ class BudgetViewModel @javax.inject.Inject constructor(
 }
 
 /** Target dialog: kategori baru (budgetId null) atau budget yang sudah ada. */
-private data class EditTarget(val category: Category?, val existing: CategoryBudget?)
+private data class EditTarget(val category: String?, val existing: CategoryBudget?)
 
 private enum class BudgetTab { Budget, Stats }
 
@@ -217,7 +221,7 @@ fun BudgetScreen(
         }
         if (o.unbudgeted.isNotEmpty()) {
             item { SectionHeader(stringResource(R.string.budget_unbudgeted)) }
-            items(o.unbudgeted, key = { "u-${it.first.key}" }) { (cat, spent) ->
+            items(o.unbudgeted, key = { "u-${it.first}" }) { (cat, spent) ->
                 UnbudgetedRow(cat, spent) { editing = EditTarget(cat, null) }
             }
         }
@@ -227,7 +231,7 @@ fun BudgetScreen(
         val budgeted = s?.overview?.categories?.map { it.category }?.toSet().orEmpty()
         BudgetDialog(
             target = target,
-            available = Category.forType(EntryType.Expense).filter { it !in budgeted || it == target.category },
+            available = LocalCategories.current.visible(EntryType.Expense).map { it.key }.filter { it !in budgeted || it == target.category },
             onDismiss = { editing = null },
             onSave = { cat, amount, rollover -> viewModel.save(cat, amount, rollover); editing = null },
             onDelete = target.existing?.let { e -> { viewModel.delete(e.budgetId); editing = null } },
@@ -278,7 +282,7 @@ private fun BudgetHero(s: BudgetUiState, onToggleHidden: () -> Unit) {
 @Composable
 private fun CategoryBudgetRow(cb: CategoryBudget, onClick: () -> Unit) {
     val colors = WrathfulTheme.colors
-    val visual = cb.category.visual
+    val category = categoryOf(cb.category)
     val level = BudgetMath.ring(cb.available, cb.spent)
     val ringColor = when (level) {
         RingLevel.Healthy -> colors.positive
@@ -294,10 +298,10 @@ private fun CategoryBudgetRow(cb: CategoryBudget, onClick: () -> Unit) {
             .padding(horizontal = Spacing.lg, vertical = Spacing.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        ProgressRing(if (cb.available > 0) cb.spent.toFloat() / cb.available else 1f, ringColor, visual.icon, visual.color)
+        ProgressRing(if (cb.available > 0) cb.spent.toFloat() / cb.available else 1f, ringColor, category.iconVector, category.tint)
         Spacer(Modifier.width(Spacing.md))
         Column(Modifier.weight(1f)) {
-            Text(stringResource(visual.label), style = WrathfulTheme.type.rowTitle, color = colors.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(category.label(), style = WrathfulTheme.type.rowTitle, color = colors.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(stringResource(R.string.budget_spent_of, money(cb.spent), money(cb.available)), style = WrathfulTheme.type.caption, color = colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (cb.carry != 0L) {
                 Text(
@@ -316,9 +320,9 @@ private fun CategoryBudgetRow(cb: CategoryBudget, onClick: () -> Unit) {
 }
 
 @Composable
-private fun UnbudgetedRow(category: Category, spent: Long, onClick: () -> Unit) {
+private fun UnbudgetedRow(categoryKey: String, spent: Long, onClick: () -> Unit) {
     val colors = WrathfulTheme.colors
-    val visual = category.visual
+    val category = categoryOf(categoryKey)
     Row(
         Modifier
             .fillMaxWidth()
@@ -327,9 +331,9 @@ private fun UnbudgetedRow(category: Category, spent: Long, onClick: () -> Unit) 
             .padding(horizontal = Spacing.lg, vertical = Spacing.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(visual.icon, null, tint = visual.color)
+        Icon(category.iconVector, null, tint = category.tint)
         Spacer(Modifier.width(Spacing.md))
-        Text(stringResource(visual.label), style = WrathfulTheme.type.rowTitle, color = colors.textPrimary, modifier = Modifier.weight(1f))
+        Text(category.label(), style = WrathfulTheme.type.rowTitle, color = colors.textPrimary, modifier = Modifier.weight(1f))
         MoneyText(spent)
     }
 }
@@ -337,13 +341,13 @@ private fun UnbudgetedRow(category: Category, spent: Long, onClick: () -> Unit) 
 @Composable
 private fun BudgetDialog(
     target: EditTarget,
-    available: List<Category>,
+    available: List<String>,
     onDismiss: () -> Unit,
-    onSave: (Category, Long, Boolean) -> Unit,
+    onSave: (String, Long, Boolean) -> Unit,
     onDelete: (() -> Unit)?,
 ) {
     val currency: Currency = LocalMainCurrency.current
-    var category by rememberSaveable { mutableStateOf(target.category ?: available.firstOrNull() ?: Category.OtherExpense) }
+    var category by rememberSaveable { mutableStateOf(target.category ?: available.firstOrNull() ?: Categories.fallback(EntryType.Expense)) }
     var amountText by rememberSaveable { mutableStateOf(target.existing?.let { AmountParser.toInput(it.amount, currency) } ?: "") }
     var rollover by rememberSaveable { mutableStateOf(target.existing?.rollover ?: false) }
     var showError by rememberSaveable { mutableStateOf(false) }
@@ -355,9 +359,9 @@ private fun BudgetDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
                 if (target.existing == null && target.category == null) {
-                    SelectInput(stringResource(R.string.field_category), available, category, { stringResource(it.visual.label) }, { category = it })
+                    SelectInput(stringResource(R.string.field_category), available, category, { categoryOf(it).label() }, { category = it })
                 } else {
-                    Text(stringResource(category.visual.label), style = WrathfulTheme.type.rowTitle, color = WrathfulTheme.colors.textPrimary)
+                    Text(categoryOf(category).label(), style = WrathfulTheme.type.rowTitle, color = WrathfulTheme.colors.textPrimary)
                 }
                 AmountInput(amountText, { amountText = it; showError = false }, stringResource(R.string.budget_amount), currency, error = if (showError && amount == null) stringResource(R.string.field_amount_invalid) else null)
                 SwitchRow(stringResource(R.string.budget_rollover), rollover, { rollover = it }, subtitle = stringResource(R.string.budget_rollover_desc))

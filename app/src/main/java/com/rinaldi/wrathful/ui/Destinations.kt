@@ -56,6 +56,8 @@ import kotlinx.serialization.Serializable
 @Serializable data object InboxKey : NavKey
 @Serializable data object AutomationKey : NavKey
 @Serializable data object ParserTestKey : NavKey
+/** Pengaturan → Kategori. */
+@Serializable data object CategoriesKey : NavKey
 
 /** Sub-halaman: id disimpan di NavKey, jangan diubah. */
 interface SubPage {

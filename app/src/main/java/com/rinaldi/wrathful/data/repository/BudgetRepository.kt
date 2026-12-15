@@ -1,6 +1,5 @@
 package com.rinaldi.wrathful.data.repository
 
-import com.rinaldi.wrathful.core.model.Category
 import com.rinaldi.wrathful.core.model.EntryType
 import com.rinaldi.wrathful.data.db.WrathfulDatabase
 import com.rinaldi.wrathful.data.db.entity.BillEntity
@@ -22,7 +21,8 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 data class CategoryBudget(
-    val category: Category,
+    /** Key kategori. */
+    val category: String,
     val budgetId: String,
     val amount: Long,
     /** Sisa/kelebihan yang terbawa dari periode sebelumnya (0 kalau tidak rollover). */
@@ -40,7 +40,7 @@ data class BudgetOverview(
     val startDay: Int,
     val categories: List<CategoryBudget>,
     /** Kategori yang ada belanjanya tapi belum diberi budget. */
-    val unbudgeted: List<Pair<Category, Long>>,
+    val unbudgeted: List<Pair<String, Long>>,
     val totalBudget: Long,
     val totalSpent: Long,
     /** Tagihan, cicilan, dan angsuran KPR yang belum lunas dan jatuh tempo dari hari ini sampai akhir periode. */
@@ -108,7 +108,7 @@ class BudgetRepository @Inject constructor(
                     budgetBy[m to b.categoryKey]?.let { PeriodBudget(it.amount, spentBy[m to b.categoryKey] ?: 0L, it.rollover) }
                 }
                 CategoryBudget(
-                    category = Category.of(b.categoryKey),
+                    category = b.categoryKey,
                     budgetId = b.id,
                     amount = b.amount,
                     carry = BudgetMath.carry(history),
@@ -126,7 +126,7 @@ class BudgetRepository @Inject constructor(
                 startDay = startDay,
                 categories = categories,
                 unbudgeted = monthSpending.filterKeys { it.second !in budgetedKeys }
-                    .map { (k, v) -> Category.of(k.second) to v }
+                    .map { (k, v) -> k.second to v }
                     .sortedByDescending { it.second },
                 totalBudget = categories.sumOf { it.available },
                 totalSpent = monthSpending.values.sum(),
@@ -138,13 +138,13 @@ class BudgetRepository @Inject constructor(
         }
     }
 
-    suspend fun setBudget(month: YearMonth, category: Category, amount: Long, rollover: Boolean) {
+    suspend fun setBudget(month: YearMonth, category: String, amount: Long, rollover: Boolean) {
         require(amount >= 0)
-        val existing = dao.find(monthKey(month), category.key)
+        val existing = dao.find(monthKey(month), category)
         dao.upsert(
             BudgetEntity(
                 id = existing?.id ?: newId(),
-                categoryKey = category.key,
+                categoryKey = category,
                 amount = amount,
                 month = monthKey(month),
                 rollover = rollover,
@@ -160,7 +160,7 @@ class BudgetRepository @Inject constructor(
     suspend fun copyPrevious(month: YearMonth): Int {
         if (dao.getForMonth(monthKey(month)).isNotEmpty()) return 0
         val previous = dao.getForMonth(monthKey(month.minusMonths(1)))
-        previous.forEach { setBudget(month, Category.of(it.categoryKey), it.amount, it.rollover) }
+        previous.forEach { setBudget(month, it.categoryKey, it.amount, it.rollover) }
         return previous.size
     }
 }

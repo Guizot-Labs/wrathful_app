@@ -18,6 +18,7 @@ class TransferRepository @Inject constructor(
     private val db: WrathfulDatabase,
     private val spending: SpendingRepository,
     private val preferences: UserPreferencesRepository,
+    private val categories: CategoryRepository,
 ) {
     data class Export(val csv: String, val count: Int)
 
@@ -38,7 +39,7 @@ class TransferRepository @Inject constructor(
     }
 
     suspend fun preview(text: String): ImportResult =
-        TransactionCsv.import(text, preferences.preferences.first().mainCurrency)
+        TransactionCsv.import(text, preferences.preferences.first().mainCurrency, categories.current())
 
     /**
      * Simpan hasil impor dalam satu transaksi DB: semua masuk atau tidak sama sekali.
@@ -50,7 +51,7 @@ class TransferRepository @Inject constructor(
         db.withTransaction {
             entries.forEach { e ->
                 val cardId = e.cardName?.let { name -> cards.firstOrNull { it.bankName.equals(name, ignoreCase = true) }?.id }
-                spending.save(EntryInput(null, e.type, e.amountMinor, e.category.key, e.description, e.date, cardId))
+                spending.save(EntryInput(null, e.type, e.amountMinor, e.category, e.description, e.date, cardId))
             }
         }
         return entries.size

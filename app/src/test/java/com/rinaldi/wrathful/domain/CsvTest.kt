@@ -38,8 +38,8 @@ class CsvTest {
         assertEquals(emptyList<ImportLineError>(), result.errors)
         assertEquals(
             listOf(
-                ImportedEntry(LocalDate.of(2027, 1, 2), EntryType.Expense, Category.Food, 350_000, "Makan, siang", "Bank Nusantara"),
-                ImportedEntry(LocalDate.of(2027, 1, 25), EntryType.Income, Category.Salary, 15_000_000, null, null),
+                ImportedEntry(LocalDate.of(2027, 1, 2), EntryType.Expense, Category.Food.key, 350_000, "Makan, siang", "Bank Nusantara"),
+                ImportedEntry(LocalDate.of(2027, 1, 25), EntryType.Income, Category.Salary.key, 15_000_000, null, null),
             ),
             result.entries,
         )
@@ -75,7 +75,7 @@ class CsvTest {
             r.errors,
         )
         assertEquals(listOf(1_000L, 2_000L), r.entries.map { it.amountMinor })
-        assertEquals(Category.OtherExpense, r.entries.last().category)
+        assertEquals(Category.OtherExpense.key, r.entries.last().category)
     }
 
     @Test fun `batas jumlah baris`() {

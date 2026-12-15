@@ -37,7 +37,10 @@ import com.rinaldi.wrathful.core.model.EntryType
 import com.rinaldi.wrathful.core.money.Currency
 import com.rinaldi.wrathful.core.ui.label
 import com.rinaldi.wrathful.core.ui.monthName
-import com.rinaldi.wrathful.core.ui.visual
+import com.rinaldi.wrathful.core.ui.categoryOf
+import com.rinaldi.wrathful.core.ui.iconVector
+import com.rinaldi.wrathful.core.ui.tint
+import com.rinaldi.wrathful.feature.categories.CategoryMenuChip
 import com.rinaldi.wrathful.core.ui.weekdayName
 import com.rinaldi.wrathful.data.db.entity.CreditLineEntity
 import com.rinaldi.wrathful.data.preferences.UserPreferencesRepository
@@ -71,7 +74,8 @@ class BillFormViewModel @AssistedInject constructor(
     val isEdit = billId != null
     var name by mutableStateOf("")
     var amountText by mutableStateOf("")
-    var category by mutableStateOf(Category.Subscriptions)
+    /** Key kategori. */
+    var category by mutableStateOf(Category.Subscriptions.key)
     var frequency by mutableStateOf(BillFrequency.Monthly)
         private set
     var dueDay by mutableStateOf(1)
@@ -91,7 +95,7 @@ class BillFormViewModel @AssistedInject constructor(
             bills.get(billId)?.let { b ->
                 name = b.name
                 amountText = AmountParser.toInput(b.amount, currency)
-                category = Category.of(b.category)
+                category = b.category
                 frequency = b.frequency
                 dueDay = b.dueDay
                 dueMonth = b.dueMonth ?: 1
@@ -114,7 +118,7 @@ class BillFormViewModel @AssistedInject constructor(
         val amount = amount(currency) ?: return
         if (name.isBlank()) return
         viewModelScope.launch {
-            bills.save(BillInput(billId, name, amount, category.key, frequency, dueDay, dueMonth, autoDebit, cardId))
+            bills.save(BillInput(billId, name, amount, category, frequency, dueDay, dueMonth, autoDebit, cardId))
             done = true
         }
     }
@@ -140,9 +144,9 @@ fun BillFormScreen(key: BillFormKey, actions: ShellActions) {
         onSave = { vm.save(currency) },
         onDelete = if (vm.isEdit) ({ confirmDelete = true }) else null,
     ) {
-        val visual = vm.category.visual
+        val category = categoryOf(vm.category)
         // Ikon kategori besar di atas nominal: penanda visual tagihan ini.
-        IconTile(visual.icon, visual.color, Modifier.align(Alignment.CenterHorizontally).size(64.dp))
+        IconTile(category.iconVector, category.tint, Modifier.align(Alignment.CenterHorizontally).size(64.dp))
         BigAmountField(
             vm.amountText, { vm.amountText = it }, currency, stringResource(R.string.field_amount),
             error = if (vm.showErrors && vm.amount(currency) == null) stringResource(R.string.field_amount_invalid) else null,
@@ -160,13 +164,7 @@ fun BillFormScreen(key: BillFormKey, actions: ShellActions) {
                 BillFrequency.Yearly -> MenuChip((1..12).toList(), vm.dueMonth, { monthName(it) }, { vm.dueMonth = it }, icon = Icons.Outlined.CalendarMonth)
                 BillFrequency.Monthly -> Unit
             }
-            MenuChip(
-                options = Category.forType(EntryType.Expense),
-                selected = vm.category,
-                optionLabel = { stringResource(it.visual.label) },
-                onSelect = { vm.category = it },
-                optionIcon = { it.visual.icon to it.visual.color },
-            )
+            CategoryMenuChip(EntryType.Expense, vm.category, { vm.category = it })
             if (cards.isNotEmpty()) {
                 MenuChip(
                     options = listOf<String?>(null) + cards.map { it.id },

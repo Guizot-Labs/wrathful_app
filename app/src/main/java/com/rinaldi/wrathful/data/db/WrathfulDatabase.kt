@@ -5,6 +5,8 @@ import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import com.rinaldi.wrathful.data.db.dao.AssetDao
 import com.rinaldi.wrathful.data.db.dao.AutomationDao
+import com.rinaldi.wrathful.data.db.dao.CategoryDao
+import com.rinaldi.wrathful.data.db.entity.CategoryEntity
 import com.rinaldi.wrathful.data.db.entity.AutomationSourceEntity
 import com.rinaldi.wrathful.data.db.entity.MerchantCategoryEntity
 import com.rinaldi.wrathful.data.db.entity.PendingTransactionEntity
@@ -36,7 +38,7 @@ import com.rinaldi.wrathful.data.db.entity.SharedLimitGroupEntity
 import com.rinaldi.wrathful.data.db.entity.SpendingEntryEntity
 
 /**
- * Versi 4 (lihat [Migrations]). Skema diekspor ke app/schemas/ — setiap perubahan skema WAJIB menaikkan versi
+ * Versi 5 (lihat [Migrations]). Skema diekspor ke app/schemas/ — setiap perubahan skema WAJIB menaikkan versi
  * dan menambah Migration (tidak memakai fallbackToDestructiveMigration: ini data keuangan).
  */
 @Database(
@@ -62,8 +64,9 @@ import com.rinaldi.wrathful.data.db.entity.SpendingEntryEntity
         PendingTransactionEntity::class,
         AutomationSourceEntity::class,
         MerchantCategoryEntity::class,
+        CategoryEntity::class,
     ],
-    version = 4,
+    version = 5,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -78,6 +81,7 @@ abstract class WrathfulDatabase : RoomDatabase() {
     abstract fun loanDao(): LoanDao
     abstract fun debtDao(): DebtDao
     abstract fun automationDao(): AutomationDao
+    abstract fun categoryDao(): CategoryDao
 
     companion object {
         const val NAME = "wrathful.db"

@@ -51,7 +51,10 @@ import com.rinaldi.wrathful.core.money.SignDisplay
 import com.rinaldi.wrathful.core.ui.formatDate
 import com.rinaldi.wrathful.core.ui.money
 import com.rinaldi.wrathful.core.ui.periodLabel
-import com.rinaldi.wrathful.core.ui.visual
+import com.rinaldi.wrathful.core.ui.categoryOf
+import com.rinaldi.wrathful.core.ui.iconVector
+import com.rinaldi.wrathful.core.ui.label
+import com.rinaldi.wrathful.core.ui.tint
 import com.rinaldi.wrathful.domain.OverviewMath
 import com.rinaldi.wrathful.ui.AccountKey
 import com.rinaldi.wrathful.ui.AssetsKey
@@ -206,11 +209,11 @@ private fun TileContent(tile: OverviewTile, d: OverviewData, actions: ShellActio
                 if (top == null) {
                     Muted(stringResource(R.string.ov_no_spending))
                 } else {
-                    val visual = top.first.visual
+                    val category = categoryOf(top.first)
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(visual.icon, null, tint = visual.color, modifier = Modifier.size(20.dp))
+                        Icon(category.iconVector, null, tint = category.tint, modifier = Modifier.size(20.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text(stringResource(visual.label), style = type.rowTitle, color = colors.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(category.label(), style = type.rowTitle, color = colors.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     MoneyText(top.second, style = type.rowValue, color = colors.textPrimary)
                     val pct = if (d.expense > 0) (top.second * 100 / d.expense).toInt() else 0

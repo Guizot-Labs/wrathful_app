@@ -4,30 +4,15 @@ import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.TrendingUp
 import androidx.compose.material.icons.outlined.AccountBalance
-import androidx.compose.material.icons.outlined.Bolt
-import androidx.compose.material.icons.outlined.CardGiftcard
 import androidx.compose.material.icons.outlined.CurrencyBitcoin
 import androidx.compose.material.icons.outlined.DirectionsCar
 import androidx.compose.material.icons.outlined.Diamond
-import androidx.compose.material.icons.outlined.FamilyRestroom
-import androidx.compose.material.icons.outlined.Flight
 import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.LocalGroceryStore
-import androidx.compose.material.icons.outlined.LocalHospital
 import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material.icons.outlined.Movie
 import androidx.compose.material.icons.outlined.MoreHoriz
-import androidx.compose.material.icons.outlined.Payments
 import androidx.compose.material.icons.outlined.PieChart
-import androidx.compose.material.icons.outlined.Restaurant
 import androidx.compose.material.icons.outlined.Savings
-import androidx.compose.material.icons.outlined.School
-import androidx.compose.material.icons.outlined.ShoppingBag
-import androidx.compose.material.icons.outlined.Star
-import androidx.compose.material.icons.outlined.Subscriptions
-import androidx.compose.material.icons.outlined.Train
 import androidx.compose.material.icons.outlined.Wallet
-import androidx.compose.material.icons.outlined.WorkOutline
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -56,26 +41,27 @@ import java.util.Locale
 
 data class Visual(@StringRes val label: Int, val icon: ImageVector, val color: Color)
 
-val Category.visual: Visual
+/** Nama bawaan kategori (ikon & warna ada di CategoryInfo, lihat CategoryUi.kt). */
+@get:StringRes val Category.label: Int
     get() = when (this) {
-        Category.Food -> Visual(R.string.cat_food, Icons.Outlined.Restaurant, CategoryPalette.orange)
-        Category.Groceries -> Visual(R.string.cat_groceries, Icons.Outlined.LocalGroceryStore, CategoryPalette.green)
-        Category.Transport -> Visual(R.string.cat_transport, Icons.Outlined.Train, CategoryPalette.blue)
-        Category.Shopping -> Visual(R.string.cat_shopping, Icons.Outlined.ShoppingBag, CategoryPalette.rose)
-        Category.Utilities -> Visual(R.string.cat_utilities, Icons.Outlined.Bolt, CategoryPalette.amber)
-        Category.Subscriptions -> Visual(R.string.cat_subscriptions, Icons.Outlined.Subscriptions, CategoryPalette.purple)
-        Category.Entertainment -> Visual(R.string.cat_entertainment, Icons.Outlined.Movie, CategoryPalette.rose)
-        Category.Health -> Visual(R.string.cat_health, Icons.Outlined.LocalHospital, CategoryPalette.teal)
-        Category.Education -> Visual(R.string.cat_education, Icons.Outlined.School, CategoryPalette.blue)
-        Category.Travel -> Visual(R.string.cat_travel, Icons.Outlined.Flight, CategoryPalette.teal)
-        Category.Family -> Visual(R.string.cat_family, Icons.Outlined.FamilyRestroom, CategoryPalette.amber)
-        Category.Housing -> Visual(R.string.cat_housing, Icons.Outlined.Home, CategoryPalette.slate)
-        Category.OtherExpense -> Visual(R.string.cat_other_expense, Icons.Outlined.MoreHoriz, CategoryPalette.slate)
-        Category.Salary -> Visual(R.string.cat_salary, Icons.Outlined.WorkOutline, CategoryPalette.green)
-        Category.Bonus -> Visual(R.string.cat_bonus, Icons.Outlined.Star, CategoryPalette.green)
-        Category.Investment -> Visual(R.string.cat_investment_income, Icons.AutoMirrored.Outlined.TrendingUp, CategoryPalette.teal)
-        Category.Gift -> Visual(R.string.cat_gift, Icons.Outlined.CardGiftcard, CategoryPalette.rose)
-        Category.OtherIncome -> Visual(R.string.cat_other_income, Icons.Outlined.Payments, CategoryPalette.green)
+        Category.Food -> R.string.cat_food
+        Category.Groceries -> R.string.cat_groceries
+        Category.Transport -> R.string.cat_transport
+        Category.Shopping -> R.string.cat_shopping
+        Category.Utilities -> R.string.cat_utilities
+        Category.Subscriptions -> R.string.cat_subscriptions
+        Category.Entertainment -> R.string.cat_entertainment
+        Category.Health -> R.string.cat_health
+        Category.Education -> R.string.cat_education
+        Category.Travel -> R.string.cat_travel
+        Category.Family -> R.string.cat_family
+        Category.Housing -> R.string.cat_housing
+        Category.OtherExpense -> R.string.cat_other_expense
+        Category.Salary -> R.string.cat_salary
+        Category.Bonus -> R.string.cat_bonus
+        Category.Investment -> R.string.cat_investment_income
+        Category.Gift -> R.string.cat_gift
+        Category.OtherIncome -> R.string.cat_other_income
     }
 
 val AssetCategory.visual: Visual

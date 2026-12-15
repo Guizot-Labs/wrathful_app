@@ -50,6 +50,11 @@ import com.rinaldi.wrathful.feature.automation.ParserTestScreen
 import com.rinaldi.wrathful.feature.bills.BillFormScreen
 import com.rinaldi.wrathful.feature.bills.BillsScreen
 import com.rinaldi.wrathful.feature.budget.BudgetScreen
+import com.rinaldi.wrathful.feature.categories.CategoriesScreen
+import com.rinaldi.wrathful.feature.categories.CategoriesViewModel
+import com.rinaldi.wrathful.core.ui.LocalCategories
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rinaldi.wrathful.feature.debts.DebtDetailScreen
 import com.rinaldi.wrathful.feature.debts.DebtFormScreen
 import com.rinaldi.wrathful.feature.debts.DebtsScreen
@@ -117,6 +122,8 @@ fun WrathfulAppShell(
     val sheetStrategy = remember { BottomSheetSceneStrategy<NavKey>() }
     val sheet = remember { BottomSheetSceneStrategy.bottomSheet() }
     val snackbarHostState = remember { SnackbarHostState() }
+    val categoriesViewModel: CategoriesViewModel = hiltViewModel()
+    val categories by categoriesViewModel.categories.collectAsStateWithLifecycle()
     val colors = WrathfulTheme.colors
 
     val openRoot: (NavKey) -> Unit = { key ->
@@ -153,7 +160,10 @@ fun WrathfulAppShell(
             SnackbarHost(snackbarHostState, Modifier.padding(bottom = if (navVisible) NAV_CLEARANCE else 0.dp))
         },
     ) { innerPadding ->
-        CompositionLocalProvider(LocalSnackbarHostState provides snackbarHostState) {
+        CompositionLocalProvider(
+            LocalSnackbarHostState provides snackbarHostState,
+            LocalCategories provides categories,
+        ) {
             Box(Modifier.fillMaxSize()) {
                 NavDisplay(
                     backStack = backStack,
@@ -188,6 +198,7 @@ fun WrathfulAppShell(
                         entry<InboxKey> { InboxScreen(actions) }
                         entry<AutomationKey> { AutomationSettingsScreen(actions) }
                         entry<ParserTestKey> { ParserTestScreen(actions) }
+                        entry<CategoriesKey> { CategoriesScreen(innerPadding, actions) }
                     },
                 )
                 if (navVisible) {

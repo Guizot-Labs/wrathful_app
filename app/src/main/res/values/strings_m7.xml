@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Kategori buatan pengguna -->
+    <string name="cat_manage_title">Kategori</string>
+    <string name="cat_manage_desc">Tambah, ubah, sembunyikan, dan urutkan kategori</string>
+    <string name="cat_manage_hint">Ketuk untuk mengubah. Seret pegangan untuk mengurutkan.</string>
+    <string name="cat_add">Tambah kategori</string>
+    <string name="cat_new">Kategori baru</string>
+    <string name="cat_new_menu">Kategori baru…</string>
+    <string name="cat_edit">Ubah kategori</string>
+    <string name="cat_name">Nama kategori</string>
+    <string name="cat_name_required">Isi nama kategori</string>
+    <string name="cat_icon">Ikon</string>
+    <string name="cat_color">Warna</string>
+    <string name="cat_hide">Sembunyikan dari pilihan</string>
+    <string name="cat_hide_desc">Tidak muncul di form baru. Data lama tetap memakai kategori ini.</string>
+    <string name="cat_hidden_badge">Tersembunyi</string>
+    <string name="cat_custom_badge">Buatan sendiri</string>
+    <string name="cat_reset">Kembalikan nama, ikon, dan warna bawaan</string>
+    <string name="cat_builtin_note">Kategori bawaan tidak bisa dihapus, tapi bisa disembunyikan.</string>
+    <string name="cat_delete_title">Hapus kategori %1$s?</string>
+    <string name="cat_delete_unused">Kategori ini belum dipakai data apa pun.</string>
+    <plurals name="cat_delete_used">
+        <item quantity="one">%1$d transaksi, tagihan, atau budget memakai kategori ini dan akan dipindah ke kategori di bawah.</item>
+        <item quantity="other">%1$d transaksi, tagihan, atau budget memakai kategori ini dan akan dipindah ke kategori di bawah.</item>
+    </plurals>
+    <string name="cat_move_to">Pindahkan ke</string>
+    <string name="cat_icon_option">Ikon %1$s</string>
+    <string name="cat_color_option">Warna %1$s</string>
+</resources>

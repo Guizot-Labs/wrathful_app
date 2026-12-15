@@ -60,7 +60,8 @@ data class OverviewData(
     val trendPrevious: List<Long>,
     /** Periode lalu pada hari yang sama (pembanding tile Trend). */
     val previousSameDay: Long,
-    val topCategory: Pair<Category, Long>?,
+    /** Key kategori + total. */
+    val topCategory: Pair<String, Long>?,
     val budget: BudgetOverview,
     val forecast: Long,
     val savingsRate: Int?,
@@ -164,7 +165,7 @@ class OverviewViewModel @Inject constructor(
             trendCurrent = OverviewMath.cumulative(expenses.map { it.occurredOn to it.amountIn(main) }, cur.start, cur.lengthDays, upTo = elapsed),
             trendPrevious = trendPrevious,
             previousSameDay = trendPrevious.getOrNull(elapsed - 1) ?: trendPrevious.lastOrNull() ?: 0L,
-            topCategory = expenses.groupBy { Category.of(it.category) }
+            topCategory = expenses.groupBy { it.category }
                 .map { (cat, list) -> cat to list.sumOf { it.amountIn(main) } }
                 .maxByOrNull { it.second },
             budget = s.budget,

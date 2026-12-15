@@ -94,5 +94,16 @@ object Migrations {
         }
     }
 
-    val ALL = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+    /** v5: kategori buatan pengguna + pengaturan kategori bawaan. Hanya tabel baru. */
+    val MIGRATION_4_5 = object : Migration(4, 5) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `categories` (`key` TEXT NOT NULL, `type` TEXT NOT NULL, `name` TEXT, `icon` TEXT, " +
+                    "`color` TEXT, `sort_order` INTEGER NOT NULL, `hidden` INTEGER NOT NULL, `revision` INTEGER NOT NULL, " +
+                    "`created_at` INTEGER NOT NULL, `updated_at` INTEGER NOT NULL, `deleted_at` INTEGER, PRIMARY KEY(`key`))",
+            )
+        }
+    }
+
+    val ALL = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
 }

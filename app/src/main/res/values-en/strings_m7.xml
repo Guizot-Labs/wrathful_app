@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- User categories -->
+    <string name="cat_manage_title">Categories</string>
+    <string name="cat_manage_desc">Add, edit, hide and reorder categories</string>
+    <string name="cat_manage_hint">Tap to edit. Drag the handle to reorder.</string>
+    <string name="cat_add">Add category</string>
+    <string name="cat_new">New category</string>
+    <string name="cat_new_menu">New category…</string>
+    <string name="cat_edit">Edit category</string>
+    <string name="cat_name">Category name</string>
+    <string name="cat_name_required">Enter a category name</string>
+    <string name="cat_icon">Icon</string>
+    <string name="cat_color">Color</string>
+    <string name="cat_hide">Hide from pickers</string>
+    <string name="cat_hide_desc">Won\'t appear in new forms. Existing data keeps this category.</string>
+    <string name="cat_hidden_badge">Hidden</string>
+    <string name="cat_custom_badge">Custom</string>
+    <string name="cat_reset">Restore default name, icon and color</string>
+    <string name="cat_builtin_note">Built-in categories can\'t be deleted, but you can hide them.</string>
+    <string name="cat_delete_title">Delete category %1$s?</string>
+    <string name="cat_delete_unused">No data uses this category yet.</string>
+    <plurals name="cat_delete_used">
+        <item quantity="one">%1$d transaction, bill or budget uses this category and will move to the category below.</item>
+        <item quantity="other">%1$d transactions, bills or budgets use this category and will move to the category below.</item>
+    </plurals>
+    <string name="cat_move_to">Move to</string>
+    <string name="cat_icon_option">%1$s icon</string>
+    <string name="cat_color_option">%1$s color</string>
+</resources>

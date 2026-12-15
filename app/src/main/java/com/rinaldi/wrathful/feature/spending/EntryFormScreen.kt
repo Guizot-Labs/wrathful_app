@@ -27,11 +27,14 @@ import com.rinaldi.wrathful.core.designsystem.component.MenuChip
 import com.rinaldi.wrathful.core.designsystem.component.PillTextField
 import com.rinaldi.wrathful.core.designsystem.component.SegmentedInput
 import com.rinaldi.wrathful.core.designsystem.theme.Spacing
+import com.rinaldi.wrathful.core.model.Categories
 import com.rinaldi.wrathful.core.model.Category
 import com.rinaldi.wrathful.core.model.EntryType
 import com.rinaldi.wrathful.core.money.Currency
 import com.rinaldi.wrathful.core.ui.label
-import com.rinaldi.wrathful.core.ui.visual
+import com.rinaldi.wrathful.core.ui.LocalCategories
+import com.rinaldi.wrathful.data.repository.CategoryRepository
+import com.rinaldi.wrathful.feature.categories.CategoryMenuChip
 import com.rinaldi.wrathful.data.db.entity.CreditLineEntity
 import com.rinaldi.wrathful.data.preferences.UserPreferencesRepository
 import com.rinaldi.wrathful.data.repository.AutomationRepository
@@ -61,6 +64,7 @@ class EntryFormViewModel @AssistedInject constructor(
     cards: CardRepository,
     private val preferences: UserPreferencesRepository,
     private val automation: AutomationRepository,
+    private val categories: CategoryRepository,
     clock: Clock,
 ) : ViewModel() {
 
@@ -70,7 +74,8 @@ class EntryFormViewModel @AssistedInject constructor(
     var type by mutableStateOf(if (key.income) EntryType.Income else EntryType.Expense)
         private set
     var amountText by mutableStateOf("")
-    var category by mutableStateOf(if (key.income) Category.Salary else Category.Food)
+    /** Key kategori. */
+    var category by mutableStateOf(if (key.income) Category.Salary.key else Category.Food.key)
     var description by mutableStateOf("")
     var date by mutableStateOf(LocalDate.now(clock))
     var cardId by mutableStateOf(key.cardId)
@@ -89,6 +94,9 @@ class EntryFormViewModel @AssistedInject constructor(
     init {
         viewModelScope.launch {
             val main = preferences.preferences.first().mainCurrency
+            val known = categories.current()
+            // Kategori awal = kategori pertama yang terlihat (bawaan bisa disembunyikan/diurutkan).
+            if (key.entryId == null) category = known.first(type).key
             val entry = key.entryId?.let { spending.get(it) }
             val pending = if (entry == null) key.pendingId?.let { automation.getPending(it) } else null
             if (pending != null) {
@@ -96,7 +104,7 @@ class EntryFormViewModel @AssistedInject constructor(
                 currency = main
                 type = pending.type
                 amountText = AmountParser.toInput(pending.amount, main)
-                category = pending.category?.let(Category::of)?.takeIf { it.type == pending.type } ?: Category.forType(pending.type).last()
+                category = pending.category?.takeIf { known.typeOf(it) == pending.type } ?: Categories.fallback(pending.type)
                 description = pending.merchant.orEmpty()
                 date = pending.occurredOn
                 cardId = pending.creditLineId.takeIf { pending.type == EntryType.Expense }
@@ -108,7 +116,7 @@ class EntryFormViewModel @AssistedInject constructor(
                 isForeign = c != main
                 type = entry.type
                 amountText = AmountParser.toInput(entry.amount, c)
-                category = Category.of(entry.category)
+                category = entry.category
                 description = entry.description.orEmpty()
                 date = entry.occurredOn
                 cardId = entry.creditLineId
@@ -116,11 +124,11 @@ class EntryFormViewModel @AssistedInject constructor(
         }
     }
 
-    fun changeType(t: EntryType) {
+    fun changeType(t: EntryType, known: Categories) {
         if (t == type) return
         type = t
         // Kategori harus cocok dengan jenis; pemasukan tidak dibayar dengan kartu.
-        if (category.type != t) category = Category.forType(t).first()
+        if (known.typeOf(category) != t) category = known.first(t).key
         if (t == EntryType.Income) cardId = null
     }
 
@@ -130,7 +138,7 @@ class EntryFormViewModel @AssistedInject constructor(
         showErrors = true
         val amount = amount() ?: return
         viewModelScope.launch {
-            spending.save(EntryInput(key.entryId, type, amount, category.key, description, date, if (type == EntryType.Expense) cardId else null))
+            spending.save(EntryInput(key.entryId, type, amount, category, description, date, if (type == EntryType.Expense) cardId else null))
             key.pendingId?.let { automation.completeFromForm(it, description, category) }
             done = true
         }
@@ -158,7 +166,10 @@ fun EntryFormScreen(key: EntryFormKey, actions: ShellActions) {
         onBack = actions.back,
         onSave = vm::save,
         onDelete = if (vm.isEdit) ({ confirmDelete = true }) else null,
-        headerCenter = { SegmentedInput(EntryType.entries, vm.type, { stringResource(it.label) }, vm::changeType) },
+        headerCenter = {
+            val known = LocalCategories.current
+            SegmentedInput(EntryType.entries, vm.type, { stringResource(it.label) }, { vm.changeType(it, known) })
+        },
     ) {
         BigAmountField(
             vm.amountText, { vm.amountText = it }, currency, stringResource(R.string.field_amount),
@@ -169,13 +180,7 @@ fun EntryFormScreen(key: EntryFormKey, actions: ShellActions) {
         PillTextField(vm.description, { vm.description = it }, stringResource(R.string.field_description))
         ChipRow {
             DateChip(vm.date, { vm.date = it })
-            MenuChip(
-                options = Category.forType(vm.type),
-                selected = vm.category,
-                optionLabel = { stringResource(it.visual.label) },
-                onSelect = { vm.category = it },
-                optionIcon = { it.visual.icon to it.visual.color },
-            )
+            CategoryMenuChip(vm.type, vm.category, { vm.category = it })
             if (vm.type == EntryType.Expense && cards.isNotEmpty()) {
                 MenuChip(
                     options = listOf<String?>(null) + cards.map { it.id },

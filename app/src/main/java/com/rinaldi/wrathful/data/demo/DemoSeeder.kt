@@ -125,11 +125,11 @@ class DemoSeeder @Inject constructor(
         val startDay = preferences.preferences.first().budgetStartDay
         val current = YearMonth.from(BudgetCycle.periodContaining(today, startDay).start)
         listOf(current.minusMonths(1), current).forEach { m ->
-            budgets.setBudget(m, Category.Food, 1_500_000, rollover = true)
-            budgets.setBudget(m, Category.Groceries, 2_200_000, rollover = false)
-            budgets.setBudget(m, Category.Transport, 800_000, rollover = false)
-            budgets.setBudget(m, Category.Shopping, 1_000_000, rollover = false)
-            budgets.setBudget(m, Category.Entertainment, 400_000, rollover = true)
+            budgets.setBudget(m, Category.Food.key, 1_500_000, rollover = true)
+            budgets.setBudget(m, Category.Groceries.key, 2_200_000, rollover = false)
+            budgets.setBudget(m, Category.Transport.key, 800_000, rollover = false)
+            budgets.setBudget(m, Category.Shopping.key, 1_000_000, rollover = false)
+            budgets.setBudget(m, Category.Entertainment.key, 400_000, rollover = true)
         }
 
         assets.save(AssetInput(null, "Tabungan utama", AssetCategory.Savings, 45_250_000, "Bank Rimba"))
@@ -196,7 +196,7 @@ class DemoSeeder @Inject constructor(
 
         // Dikonfirmasi lebih dulu → kategori KOPI KENANGAN dipelajari (Makanan).
         automation.ingest("com.bca", "Transaksi Kartu Kredit", "Transaksi kartu kredit ****4821 sebesar Rp 68.000 di KOPI KENANGAN berhasil.", hoursAgo(50))
-            ?.let { automation.confirm(it.id, Category.Food) }
+            ?.let { automation.confirm(it.id, Category.Food.key) }
         // Siap: merchant dikenal + kartu Platinum (4821) cocok.
         automation.ingest("com.bca", "Transaksi Kartu Kredit", "Transaksi kartu kredit ****4821 sebesar Rp 54.000 di KOPI KENANGAN berhasil.", hoursAgo(2))
         // Perlu pilih kategori, lalu notifikasi yang sama terkirim dua kali → mungkin duplikat.

@@ -1,6 +1,6 @@
 package com.rinaldi.wrathful.domain
 
-import com.rinaldi.wrathful.core.model.Category
+import com.rinaldi.wrathful.core.model.Categories
 import com.rinaldi.wrathful.core.model.EntryType
 import com.rinaldi.wrathful.core.money.Currency
 import java.math.BigDecimal
@@ -72,7 +72,8 @@ data class CsvEntry(
 data class ImportedEntry(
     val date: LocalDate,
     val type: EntryType,
-    val category: Category,
+    /** Key kategori. */
+    val category: String,
     val amountMinor: Long,
     val description: String?,
     val cardName: String?,
@@ -111,7 +112,7 @@ object TransactionCsv {
      * dari 1, termasuk header), baris lain tetap masuk. Mata uang harus sama dengan [main]
      * karena kurs historis tidak tersedia di file.
      */
-    fun import(text: String, main: Currency): ImportResult {
+    fun import(text: String, main: Currency, categories: Categories = Categories.Default): ImportResult {
         val rows = CsvCodec.parse(text)
         if (rows.isEmpty()) return ImportResult(emptyList(), emptyList(), tooMany = false)
         val hasHeader = rows.first().firstOrNull()?.trim()?.equals("date", ignoreCase = true) == true
@@ -135,8 +136,7 @@ object TransactionCsv {
             if (amount == null || amount <= 0) { errors += ImportLineError(line, ImportError.BadAmount); return@forEachIndexed }
             val catKey = cols[2].trim()
             // Kategori tak dikenal / tidak cocok jenisnya → "lainnya" sesuai jenis (tidak menolak baris).
-            val category = Category.entries.firstOrNull { it.key == catKey && it.type == type }
-                ?: if (type == EntryType.Income) Category.OtherIncome else Category.OtherExpense
+            val category = catKey.takeIf { categories.typeOf(it) == type } ?: Categories.fallback(type)
             entries += ImportedEntry(
                 date = date,
                 type = type,

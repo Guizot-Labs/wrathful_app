@@ -128,6 +128,9 @@ interface BudgetDao {
     @Query("SELECT * FROM budgets WHERE deleted_at IS NULL AND month = :month AND category_key = :category LIMIT 1")
     suspend fun find(month: LocalDate, category: String): BudgetEntity?
 
+    @Query("SELECT * FROM budgets WHERE deleted_at IS NULL AND category_key = :category")
+    suspend fun getByCategory(category: String): List<BudgetEntity>
+
     @Upsert suspend fun upsert(budget: BudgetEntity)
 
     @Query("UPDATE budgets SET deleted_at = :now, updated_at = :now, revision = revision + 1 WHERE id = :id AND deleted_at IS NULL")

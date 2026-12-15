@@ -74,7 +74,7 @@ class OverviewMathTest {
             category = category.key, occurredOn = start.plusDays(day.toLong()),
             createdAt = Instant.EPOCH, updatedAt = Instant.EPOCH,
         ),
-        category, amount, null,
+        category.key, amount, null,
     )
 
     private val rows = listOf(
@@ -96,13 +96,13 @@ class OverviewMathTest {
 
     @Test fun groupByCategory_largestTotalsFirstAndRowsByAmount() {
         val groups = groupEntries(rows, GroupBy.Category, SortOrder.Largest)
-        assertEquals(listOf(Category.Transport, Category.Food), groups.map { it.category })
+        assertEquals(listOf(Category.Transport.key, Category.Food.key), groups.map { it.category })
         assertEquals(listOf("c", "a", "d"), groups[1].rows.map { it.entry.id })
     }
 
     @Test fun groupByCategory_smallestFirst() {
         val groups = groupEntries(rows, GroupBy.Category, SortOrder.Smallest)
-        assertEquals(listOf(Category.Food, Category.Transport), groups.map { it.category })
+        assertEquals(listOf(Category.Food.key, Category.Transport.key), groups.map { it.category })
         assertEquals(listOf("d", "a", "c"), groups[0].rows.map { it.entry.id })
     }
 

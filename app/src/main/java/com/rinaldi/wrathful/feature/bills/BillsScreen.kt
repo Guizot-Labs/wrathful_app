@@ -47,9 +47,10 @@ import com.rinaldi.wrathful.core.designsystem.component.SwitchRow
 import com.rinaldi.wrathful.core.designsystem.theme.Shapes
 import com.rinaldi.wrathful.core.designsystem.theme.Spacing
 import com.rinaldi.wrathful.core.designsystem.theme.WrathfulTheme
-import com.rinaldi.wrathful.core.model.Category
 import com.rinaldi.wrathful.core.ui.label
-import com.rinaldi.wrathful.core.ui.visual
+import com.rinaldi.wrathful.core.ui.categoryOf
+import com.rinaldi.wrathful.core.ui.iconVector
+import com.rinaldi.wrathful.core.ui.tint
 import com.rinaldi.wrathful.data.db.entity.BillEntity
 import com.rinaldi.wrathful.data.preferences.UserPreferencesRepository
 import com.rinaldi.wrathful.data.repository.BillRepository
@@ -216,7 +217,7 @@ fun BillsScreen(
 @Composable
 private fun BillRowItem(row: BillRow, onClick: () -> Unit, onTogglePaid: () -> Unit) {
     val colors = WrathfulTheme.colors
-    val visual = Category.of(row.bill.category).visual
+    val category = categoryOf(row.bill.category)
     val paid = row.status.focusPaid
     val (dueLabel, pillBg, pillFg) = when {
         paid -> Triple(stringResource(R.string.bill_paid), colors.positive.copy(alpha = 0.2f), colors.positive)
@@ -235,7 +236,7 @@ private fun BillRowItem(row: BillRow, onClick: () -> Unit, onTogglePaid: () -> U
             .padding(start = Spacing.lg, end = Spacing.xs, top = Spacing.md, bottom = Spacing.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconTile(visual.icon, visual.color)
+        IconTile(category.iconVector, category.tint)
         Spacer(Modifier.width(Spacing.md))
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {

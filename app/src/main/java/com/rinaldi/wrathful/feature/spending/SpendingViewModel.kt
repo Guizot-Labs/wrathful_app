@@ -2,7 +2,6 @@ package com.rinaldi.wrathful.feature.spending
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.rinaldi.wrathful.core.model.Category
 import com.rinaldi.wrathful.core.model.EntryType
 import com.rinaldi.wrathful.data.db.entity.CreditLineEntity
 import com.rinaldi.wrathful.data.db.entity.SpendingEntryEntity
@@ -37,14 +36,15 @@ const val CASH = "__cash__"
 
 data class EntryRow(
     val entry: SpendingEntryEntity,
-    val category: Category,
+    /** Key kategori. */
+    val category: String,
     /** Nominal dalam mata uang utama (kurs tersimpan). */
     val amountMain: Long,
     val cardName: String?,
 )
 
 /** Kelompok daftar: per tanggal ([date]) atau per kategori ([category]); [total] = jumlah baris. */
-data class ListGroup(val date: LocalDate?, val category: Category?, val total: Long, val rows: List<EntryRow>)
+data class ListGroup(val date: LocalDate?, val category: String?, val total: Long, val rows: List<EntryRow>)
 
 enum class GroupBy { Date, Category }
 
@@ -92,7 +92,7 @@ data class SpendingState(
     val currentMonth: YearMonth,
     val totalExpense: Long,
     val totalIncome: Long,
-    val byCategory: List<Pair<Category, Long>>,
+    val byCategory: List<Pair<String, Long>>,
     val stats: SpendingStatsUi,
     /** Jenis yang ditampilkan di daftar & hero (pengeluaran atau pemasukan). */
     val flow: EntryType,
@@ -164,7 +164,7 @@ class SpendingViewModel @Inject constructor(
             }
 
         val inPeriod = all.filter { it.occurredOn in w.current }
-        val rows = inPeriod.filter(::matches).map { EntryRow(it, Category.of(it.category), it.amountIn(main), it.creditLineId?.let(cardNames::get)) }
+        val rows = inPeriod.filter(::matches).map { EntryRow(it, it.category, it.amountIn(main), it.creditLineId?.let(cardNames::get)) }
         val expenses = rows.filter { it.entry.type == EntryType.Expense }
         // Total = jumlah baris yang ditampilkan (masing-masing sudah dikonversi), bukan konversi ulang.
         val expense = expenses.sumOf { it.amountMain }

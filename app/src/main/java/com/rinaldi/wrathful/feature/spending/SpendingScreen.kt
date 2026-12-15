@@ -44,11 +44,14 @@ import com.rinaldi.wrathful.core.designsystem.component.StatRow
 import com.rinaldi.wrathful.core.designsystem.component.TxnRow
 import com.rinaldi.wrathful.core.designsystem.theme.Spacing
 import com.rinaldi.wrathful.core.designsystem.theme.WrathfulTheme
-import com.rinaldi.wrathful.core.model.Category
 import com.rinaldi.wrathful.core.model.EntryType
 import com.rinaldi.wrathful.core.money.SignDisplay
 import com.rinaldi.wrathful.core.ui.currentLocale
-import com.rinaldi.wrathful.core.ui.visual
+import com.rinaldi.wrathful.core.ui.LocalCategories
+import com.rinaldi.wrathful.core.ui.categoryOf
+import com.rinaldi.wrathful.core.ui.iconVector
+import com.rinaldi.wrathful.core.ui.label
+import com.rinaldi.wrathful.core.ui.tint
 import com.rinaldi.wrathful.ui.AddAction
 import com.rinaldi.wrathful.ui.EntryFormKey
 import com.rinaldi.wrathful.ui.ShellActions
@@ -139,7 +142,7 @@ fun SpendingScreen(innerPadding: PaddingValues, actions: ShellActions, viewModel
             item { FormNote(stringResource(R.string.spending_filtered_empty), Modifier.padding(top = Spacing.md)) }
         }
         s.groups.forEach { group ->
-            item(key = "h-${group.date ?: group.category?.key}") {
+            item(key = "h-${group.date ?: group.category}") {
                 Row(
                     Modifier
                         .fillMaxWidth()
@@ -147,7 +150,7 @@ fun SpendingScreen(innerPadding: PaddingValues, actions: ShellActions, viewModel
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     val label = when {
-                        group.category != null -> stringResource(group.category.visual.label)
+                        group.category != null -> categoryOf(group.category).label()
                         group.date == today -> stringResource(R.string.today)
                         group.date == today.minusDays(1) -> stringResource(R.string.yesterday)
                         else -> group.date!!.format(dayFormatter)
@@ -157,11 +160,11 @@ fun SpendingScreen(innerPadding: PaddingValues, actions: ShellActions, viewModel
                 }
             }
             items(group.rows, key = { it.entry.id }) { row ->
-                val visual = row.category.visual
-                val categoryLabel = stringResource(visual.label)
+                val category = categoryOf(row.category)
+                val categoryLabel = category.label()
                 TxnRow(
-                    icon = visual.icon,
-                    tint = visual.color,
+                    icon = category.iconVector,
+                    tint = category.tint,
                     title = row.entry.description ?: categoryLabel,
                     subtitle = listOfNotNull(categoryLabel.takeIf { row.entry.description != null }, row.cardName).joinToString(" · ").ifEmpty { null },
                     amountMinor = row.amountMain,
@@ -304,7 +307,7 @@ fun SpendingStatistics(s: SpendingState) {
                     .padding(Spacing.cardPadding),
             ) {
                 DonutWithLegend(
-                    slices = s.byCategory.map { (c, v) -> ChartSlice(stringResource(c.visual.label), v, c.visual.color) },
+                    slices = s.byCategory.map { (key, v) -> categoryOf(key).let { c -> ChartSlice(c.label(), v, c.tint) } },
                     centerLabel = stringResource(R.string.spending_total_short),
                     centerValue = money(s.totalExpense),
                     formatValue = { money(it) },
@@ -381,7 +384,8 @@ private fun FilterPill(s: SpendingState, viewModel: SpendingViewModel) {
     val allCategories = stringResource(R.string.filter_all_categories)
     val allMethods = stringResource(R.string.filter_all_cards)
     val cash = stringResource(R.string.filter_cash)
-    val categoryLabel = s.categoryFilter?.let { stringResource(Category.of(it).visual.label) } ?: allCategories
+    val categories = LocalCategories.current
+    val categoryLabel = s.categoryFilter?.let { categoryOf(it).label() } ?: allCategories
     val methodLabel = when (val m = s.methodFilter) {
         null -> allMethods
         CASH -> cash
@@ -394,10 +398,10 @@ private fun FilterPill(s: SpendingState, viewModel: SpendingViewModel) {
             Text(categoryLabel, style = WrathfulTheme.type.micro, color = colors.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             DropdownMenu(expanded = categoryMenu, onDismissRequest = { categoryMenu = false }) {
                 DropdownMenuItem(text = { Text(allCategories) }, onClick = { categoryMenu = false; viewModel.setCategoryFilter(null) })
-                Category.entries.forEach { c ->
+                categories.all.filter { !it.hidden || it.key == s.categoryFilter }.forEach { c ->
                     DropdownMenuItem(
-                        text = { Text(stringResource(c.visual.label)) },
-                        leadingIcon = { Icon(c.visual.icon, null, tint = c.visual.color, modifier = Modifier.padding(0.dp)) },
+                        text = { Text(c.label()) },
+                        leadingIcon = { Icon(c.iconVector, null, tint = c.tint, modifier = Modifier.padding(0.dp)) },
                         onClick = { categoryMenu = false; viewModel.setCategoryFilter(c.key) },
                     )
                 }

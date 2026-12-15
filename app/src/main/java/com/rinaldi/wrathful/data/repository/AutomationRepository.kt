@@ -1,7 +1,7 @@
 package com.rinaldi.wrathful.data.repository
 
 import androidx.room.withTransaction
-import com.rinaldi.wrathful.core.model.Category
+import com.rinaldi.wrathful.core.model.Categories
 import com.rinaldi.wrathful.core.model.EntryType
 import com.rinaldi.wrathful.data.db.WrathfulDatabase
 import com.rinaldi.wrathful.data.db.entity.AutomationSourceEntity
@@ -35,6 +35,7 @@ class AutomationRepository @Inject constructor(
     private val db: WrathfulDatabase,
     private val spending: SpendingRepository,
     private val preferences: UserPreferencesRepository,
+    private val categories: CategoryRepository,
     private val clock: Clock,
 ) {
     private val dao = db.automationDao()
@@ -68,8 +69,9 @@ class AutomationRepository @Inject constructor(
         val card = parsed.cardLast4?.let { last4 -> cards.firstOrNull { it.last4 == last4 } }
             ?: source?.defaultCreditLineId?.takeIf { id -> parsed.type == EntryType.Expense && cards.any { it.id == id } }
                 ?.let { id -> cards.first { it.id == id } }
+        val known = categories.current()
         val category = parsed.merchant?.let { dao.categoryFor(NotificationParser.merchantKey(it)) }
-            ?.takeIf { Category.of(it).type == parsed.type }
+            ?.takeIf { known.typeOf(it) == parsed.type }
         val dedupeKey = listOf(packageName, parsed.amount.toString(), parsed.merchant?.let(NotificationParser::merchantKey).orEmpty()).joinToString("|")
         val duplicate = dao.countSimilarSince(dedupeKey, postedAt.minus(DUPLICATE_WINDOW)) > 0
         val zone: ZoneId = clock.zone
@@ -100,11 +102,12 @@ class AutomationRepository @Inject constructor(
      * Konfirmasi: tulis entri Belanja (kartu berlimit ikut terpotong lewat [SpendingRepository.save]),
      * ingat kategori merchant, lalu tutup transaksi tertunda dan hapus teks aslinya.
      */
-    suspend fun confirm(id: String, category: Category? = null): String? = db.withTransaction {
+    suspend fun confirm(id: String, category: String? = null): String? = db.withTransaction {
         val p = dao.getPending(id) ?: return@withTransaction null
-        val chosen = category ?: p.category?.let(Category::of) ?: if (p.type == EntryType.Income) Category.OtherIncome else Category.OtherExpense
+        val known = categories.current()
+        val chosen = (category ?: p.category)?.takeIf { known.typeOf(it) == p.type } ?: Categories.fallback(p.type)
         val entryId = spending.save(
-            EntryInput(null, p.type, p.amount, chosen.key, p.merchant, p.occurredOn, p.creditLineId.takeIf { p.type == EntryType.Expense }),
+            EntryInput(null, p.type, p.amount, chosen, p.merchant, p.occurredOn, p.creditLineId.takeIf { p.type == EntryType.Expense }),
         )
         p.merchant?.let { learnCategory(it, chosen) }
         dao.resolve(id, clock.instant())
@@ -119,16 +122,17 @@ class AutomationRepository @Inject constructor(
     }
 
     /** Dipanggil form Belanja setelah transaksi tertunda diubah lalu disimpan pengguna. */
-    suspend fun completeFromForm(id: String, merchant: String?, category: Category) {
+    suspend fun completeFromForm(id: String, merchant: String?, category: String) {
         val p = dao.getPending(id) ?: return
         (merchant?.takeIf { it.isNotBlank() } ?: p.merchant)?.let { learnCategory(it, category) }
         dao.resolve(id, clock.instant())
     }
 
     /** Kategori dipilih di kotak konfirmasi (belum disimpan sebagai transaksi). */
-    suspend fun setCategory(id: String, category: Category) {
+    suspend fun setCategory(id: String, category: String) {
         val p = dao.getPending(id) ?: return
-        dao.upsertPending(p.copy(category = category.key, type = category.type, revision = p.revision + 1, updatedAt = clock.instant()))
+        val type = categories.current().typeOf(category) ?: return
+        dao.upsertPending(p.copy(category = category, type = type, revision = p.revision + 1, updatedAt = clock.instant()))
     }
 
     suspend fun dismiss(id: String) = dao.resolve(id, clock.instant())
@@ -137,9 +141,9 @@ class AutomationRepository @Inject constructor(
 
     suspend fun getPending(id: String) = dao.getPending(id)
 
-    private suspend fun learnCategory(merchant: String, category: Category) {
+    private suspend fun learnCategory(merchant: String, category: String) {
         val key = NotificationParser.merchantKey(merchant)
-        if (key.isNotEmpty()) dao.upsertMerchantCategory(MerchantCategoryEntity(key, category.key, clock.instant()))
+        if (key.isNotEmpty()) dao.upsertMerchantCategory(MerchantCategoryEntity(key, category, clock.instant()))
     }
 
     // ---- Sumber ----

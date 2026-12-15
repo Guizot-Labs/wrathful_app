@@ -50,12 +50,15 @@ import com.rinaldi.wrathful.core.designsystem.theme.CategoryPalette
 import com.rinaldi.wrathful.core.designsystem.theme.Shapes
 import com.rinaldi.wrathful.core.designsystem.theme.Spacing
 import com.rinaldi.wrathful.core.designsystem.theme.WrathfulTheme
-import com.rinaldi.wrathful.core.model.Category
+import com.rinaldi.wrathful.core.model.CategoryInfo
+import com.rinaldi.wrathful.core.ui.LocalCategories
+import com.rinaldi.wrathful.core.ui.iconVector
+import com.rinaldi.wrathful.core.ui.label
+import com.rinaldi.wrathful.core.ui.tint
 import com.rinaldi.wrathful.core.model.EntryType
 import com.rinaldi.wrathful.core.money.Currency
 import com.rinaldi.wrathful.core.money.SignDisplay
 import com.rinaldi.wrathful.core.ui.currentLocale
-import com.rinaldi.wrathful.core.ui.visual
 import com.rinaldi.wrathful.data.db.entity.AutomationSourceEntity
 import com.rinaldi.wrathful.data.db.entity.CreditLineEntity
 import com.rinaldi.wrathful.data.db.entity.PendingTransactionEntity
@@ -103,7 +106,7 @@ class InboxViewModel @Inject constructor(
 
     fun confirm(id: String) = viewModelScope.launch { automation.confirm(id) }
     fun confirmAllReady(onDone: (Int) -> Unit) = viewModelScope.launch { onDone(automation.confirmAllReady()) }
-    fun setCategory(id: String, category: Category) = viewModelScope.launch { automation.setCategory(id, category) }
+    fun setCategory(id: String, category: String) = viewModelScope.launch { automation.setCategory(id, category) }
     fun dismiss(id: String) = viewModelScope.launch { automation.dismiss(id) }
     fun undoDismiss(id: String) = viewModelScope.launch { automation.undoDismiss(id) }
 }
@@ -195,7 +198,7 @@ fun InboxScreen(actions: ShellActions, viewModel: InboxViewModel = hiltViewModel
 private fun PendingCard(
     p: PendingTransactionEntity,
     s: InboxState,
-    onCategory: (Category) -> Unit,
+    onCategory: (String) -> Unit,
     onSave: () -> Unit,
     onEdit: () -> Unit,
     onDismiss: () -> Unit,
@@ -205,8 +208,8 @@ private fun PendingCard(
     val locale = currentLocale()
     val time = p.postedAt.atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT).withLocale(locale))
     val card = p.creditLineId?.let(s.cards::get)
-    val category = p.category?.let(Category::of)
-    val visual = category?.visual
+    val categories = LocalCategories.current
+    val category = p.category?.takeIf { it in categories }?.let { categories[it] }
     val income = p.type == EntryType.Income
     Column(
         Modifier
@@ -216,7 +219,7 @@ private fun PendingCard(
         verticalArrangement = Arrangement.spacedBy(Spacing.sm),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconTile(visual?.icon ?: Icons.Outlined.NotificationsActive, visual?.color ?: CategoryPalette.slate)
+            IconTile(category?.iconVector ?: Icons.Outlined.NotificationsActive, category?.tint ?: CategoryPalette.slate)
             Spacer(Modifier.width(Spacing.md))
             Column(Modifier.weight(1f)) {
                 Text(
@@ -247,10 +250,10 @@ private fun PendingCard(
         }
         SelectInput(
             label = stringResource(R.string.field_category),
-            options = listOf<Category?>(null) + Category.entries,
+            options = listOf<CategoryInfo?>(null) + categories.all.filter { !it.hidden || it.key == category?.key },
             selected = category,
-            optionLabel = { c -> if (c == null) stringResource(R.string.inbox_pick_category) else stringResource(c.visual.label) + " · " + stringResource(if (c.type == EntryType.Income) R.string.entry_type_income else R.string.entry_type_expense) },
-            onSelect = { c -> if (c != null) onCategory(c) },
+            optionLabel = { c -> if (c == null) stringResource(R.string.inbox_pick_category) else c.label() + " · " + stringResource(if (c.type == EntryType.Income) R.string.entry_type_income else R.string.entry_type_expense) },
+            onSelect = { c -> if (c != null) onCategory(c.key) },
         )
         if (p.rawText != null) {
             TextButton(onClick = { showRaw = !showRaw }) {

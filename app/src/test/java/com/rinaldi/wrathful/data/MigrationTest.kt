@@ -62,5 +62,16 @@ class MigrationTest {
         }
     }
 
+    @Test fun `migrasi 4 ke 5 menambah tabel kategori tanpa menyentuh transaksi`() {
+        helper.createDatabase(DB, 4).use { db ->
+            db.execSQL("INSERT INTO merchant_categories (merchant_key, category_key, updated_at) VALUES ('kopi', 'food', 0)")
+        }
+        helper.runMigrationsAndValidate(DB, 5, true, *Migrations.ALL).use { db ->
+            db.query("SELECT category_key FROM merchant_categories").use { it.moveToFirst(); assertEquals("food", it.getString(0)) }
+            db.execSQL("INSERT INTO categories (`key`, type, name, icon, color, sort_order, hidden, revision, created_at, updated_at, deleted_at) VALUES ('u_1', 'expense', 'Kopi', 'cafe', 'amber', 20, 0, 0, 0, 0, NULL)")
+            db.query("SELECT COUNT(*) FROM categories").use { it.moveToFirst(); assertEquals(1, it.getInt(0)) }
+        }
+    }
+
     private companion object { const val DB = "migration-test" }
 }
