@@ -8,6 +8,9 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material.icons.Icons
@@ -75,13 +78,38 @@ fun MonthInput(month: YearMonth, onMonthChange: (YearMonth) -> Unit, label: Stri
         ),
         interactionSource = rememberTapToOpen { open = true },
     )
-    if (!open) return
+    if (open) MonthPickerDialog(month, label, onDismiss = { open = false }, onConfirm = { onMonthChange(it); open = false })
+}
 
+/** Baris inset (label kiri, bulan kanan) yang membuka [MonthPickerDialog]. */
+@Composable
+fun InsetMonthRow(label: String, month: YearMonth, onMonthChange: (YearMonth) -> Unit) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    val colors = WrathfulTheme.colors
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 52.dp)
+            .clickable(role = Role.Button, onClickLabel = label) { open = true }
+            .padding(horizontal = Spacing.lg),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(label, style = WrathfulTheme.type.rowTitle, color = colors.textPrimary, modifier = Modifier.weight(1f))
+        Text(formatMonth(month), style = WrathfulTheme.type.rowTitle, color = colors.textSecondary)
+        Icon(Icons.Outlined.CalendarMonth, null, tint = colors.textSecondary, modifier = Modifier.padding(start = Spacing.sm).size(18.dp))
+    }
+    if (open) MonthPickerDialog(month, label, onDismiss = { open = false }, onConfirm = { onMonthChange(it); open = false })
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun MonthPickerDialog(month: YearMonth, label: String, onDismiss: () -> Unit, onConfirm: (YearMonth) -> Unit) {
+    val colors = WrathfulTheme.colors
     var year by rememberSaveable { mutableIntStateOf(month.year) }
     var selected by rememberSaveable { mutableIntStateOf(month.monthValue) }
     val locale = currentLocale()
     AlertDialog(
-        onDismissRequest = { open = false },
+        onDismissRequest = onDismiss,
         title = { Text(label) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
@@ -115,9 +143,9 @@ fun MonthInput(month: YearMonth, onMonthChange: (YearMonth) -> Unit, label: Stri
             }
         },
         confirmButton = {
-            TextButton(onClick = { onMonthChange(YearMonth.of(year, selected)); open = false }) { Text(stringResource(R.string.ok)) }
+            TextButton(onClick = { onConfirm(YearMonth.of(year, selected)) }) { Text(stringResource(R.string.ok)) }
         },
-        dismissButton = { TextButton(onClick = { open = false }) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
         containerColor = colors.surfaceAlt,
     )
 }

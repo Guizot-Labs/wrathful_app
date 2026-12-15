@@ -30,6 +30,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.heading
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.AlertDialog
@@ -94,10 +99,11 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
 /**
- * Kerangka layar form: app bar dengan kembali + (opsional) hapus, isi bergulir,
- * tombol Simpan menempel di bawah dan naik bersama keyboard.
+ * Kerangka form yang tampil sebagai bottom sheet (lihat `BottomSheetScene`): header dengan tombol
+ * bulat ✕ (batal) di kiri, judul atau [headerCenter] (mis. segmen jenis) di tengah, dan tombol
+ * bulat ✓ (simpan) di kanan. Isi bergulir dan naik bersama keyboard; "Hapus" ada di paling bawah
+ * saat mengubah data yang sudah ada.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FormScreen(
     title: String,
@@ -105,6 +111,7 @@ fun FormScreen(
     onSave: () -> Unit,
     saveEnabled: Boolean = true,
     onDelete: (() -> Unit)? = null,
+    headerCenter: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = WrathfulTheme.colors
@@ -112,51 +119,98 @@ fun FormScreen(
     val focusManager = LocalFocusManager.current
     // Tutup keyboard sebelum meninggalkan form, supaya tidak tertinggal di layar sebelumnya.
     val leave: (() -> Unit) -> Unit = { action -> focusManager.clearFocus(); keyboard?.hide(); action() }
-    Scaffold(
-        containerColor = colors.page,
-        topBar = {
-            TopAppBar(
-                title = { Text(title, style = WrathfulTheme.type.sectionHeader) },
-                navigationIcon = {
-                    IconButton(onClick = { leave(onBack) }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) }
-                },
-                actions = {
-                    if (onDelete != null) {
-                        IconButton(onClick = { leave(onDelete) }) { Icon(Icons.Outlined.Delete, stringResource(R.string.delete), tint = colors.negative) }
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = colors.page, titleContentColor = colors.textPrimary, navigationIconContentColor = colors.textPrimary),
-            )
-        },
-        bottomBar = {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .navigationBarsPadding()
+            .imePadding(),
+    ) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .padding(start = Spacing.gutter, end = Spacing.gutter, bottom = Spacing.md),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            RoundIconButton(Icons.Filled.Close, stringResource(R.string.cancel), onClick = { leave(onBack) })
             Box(
                 Modifier
-                    .fillMaxWidth()
-                    .background(colors.page)
-                    .navigationBarsPadding()
-                    .imePadding()
-                    .padding(horizontal = Spacing.gutter, vertical = Spacing.md),
+                    .weight(1f)
+                    .padding(horizontal = Spacing.sm),
+                contentAlignment = Alignment.Center,
             ) {
-                Button(
-                    onClick = { leave(onSave) },
-                    enabled = saveEnabled,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(52.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = colors.accent, contentColor = colors.onAccent),
-                ) { Text(stringResource(R.string.save), style = WrathfulTheme.type.rowTitle) }
+                if (headerCenter != null) {
+                    headerCenter()
+                } else {
+                    Text(
+                        title,
+                        style = WrathfulTheme.type.rowTitle,
+                        color = colors.textPrimary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.semantics { heading() },
+                    )
+                }
             }
-        },
-    ) { padding ->
+            RoundIconButton(
+                Icons.Filled.Check,
+                stringResource(R.string.save),
+                onClick = { leave(onSave) },
+                enabled = saveEnabled,
+                filled = true,
+            )
+        }
         Column(
             Modifier
-                .fillMaxSize()
-                .padding(padding)
+                .weight(1f, fill = false)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = Spacing.gutter, vertical = Spacing.sm),
+                .padding(start = Spacing.gutter, end = Spacing.gutter, top = Spacing.xs, bottom = Spacing.xl),
             verticalArrangement = Arrangement.spacedBy(Spacing.lg),
-            content = content,
-        )
+        ) {
+            content()
+            if (onDelete != null) {
+                TextButton(
+                    onClick = { leave(onDelete) },
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Icon(Icons.Outlined.Delete, null, tint = colors.negative)
+                    Spacer(Modifier.width(Spacing.sm))
+                    Text(stringResource(R.string.delete), color = colors.negative, style = WrathfulTheme.type.rowTitle)
+                }
+            }
+        }
+    }
+}
+
+/** Tombol bulat 44dp untuk header sheet; [filled] = aksi utama (simpan). */
+@Composable
+fun RoundIconButton(
+    icon: ImageVector,
+    description: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    filled: Boolean = false,
+) {
+    val colors = WrathfulTheme.colors
+    val bg = when {
+        !enabled -> colors.surfaceHigh.copy(alpha = 0.5f)
+        filled -> colors.textPrimary
+        else -> colors.surfaceHigh
+    }
+    val fg = when {
+        !enabled -> colors.textSecondary
+        filled -> colors.page
+        else -> colors.textPrimary
+    }
+    Box(
+        modifier
+            .size(44.dp)
+            .clip(CircleShape)
+            .background(bg)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icon, description, tint = fg, modifier = Modifier.size(22.dp))
     }
 }
 
@@ -397,6 +451,12 @@ fun ConfirmDeleteDialog(title: String, body: String, onConfirm: () -> Unit, onDi
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
         containerColor = WrathfulTheme.colors.surfaceAlt,
     )
+}
+
+/** Pesan galat di bawah grup isian (warna negatif, diumumkan pembaca layar sebagai teks biasa). */
+@Composable
+fun FormError(text: String, modifier: Modifier = Modifier) {
+    Text(text, style = WrathfulTheme.type.caption, color = WrathfulTheme.colors.negative, modifier = modifier.padding(horizontal = Spacing.lg))
 }
 
 @Composable
