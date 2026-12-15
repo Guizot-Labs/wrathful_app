@@ -12,7 +12,12 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.rinaldi.wrathful.R
-import com.rinaldi.wrathful.core.designsystem.component.AmountInput
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.Modifier
+import com.rinaldi.wrathful.core.designsystem.component.BigAmountField
+import com.rinaldi.wrathful.core.designsystem.component.OptionalChip
+import com.rinaldi.wrathful.core.designsystem.component.PillTextField
+import com.rinaldi.wrathful.core.designsystem.theme.Spacing
 import com.rinaldi.wrathful.core.designsystem.component.ChipGrid
 import com.rinaldi.wrathful.core.designsystem.component.ChipOption
 import com.rinaldi.wrathful.core.designsystem.component.ConfirmDeleteDialog
@@ -98,14 +103,17 @@ fun AssetFormScreen(key: AssetFormKey, actions: ShellActions) {
         onSave = { vm.save(currency) },
         onDelete = if (vm.isEdit) ({ confirmDelete = true }) else null,
     ) {
-        TextInput(
+        var showNotes by rememberSaveable { mutableStateOf(false) }
+        BigAmountField(
+            vm.valueText, { vm.valueText = it }, currency, stringResource(R.string.asset_value),
+            error = if (vm.showErrors && vm.value(currency) == null) stringResource(R.string.field_required) else null,
+            caption = stringResource(R.string.asset_value),
+            modifier = Modifier.padding(vertical = Spacing.md),
+        )
+        PillTextField(
             vm.name, { vm.name = it }, stringResource(R.string.field_name),
             error = if (vm.showErrors && vm.name.isBlank()) stringResource(R.string.field_required) else null,
             capitalization = KeyboardCapitalization.Words, maxLength = 50,
-        )
-        AmountInput(
-            vm.valueText, { vm.valueText = it }, stringResource(R.string.asset_value), currency,
-            error = if (vm.showErrors && vm.value(currency) == null) stringResource(R.string.field_required) else null,
         )
         ChipGrid(
             label = stringResource(R.string.field_category),
@@ -113,7 +121,12 @@ fun AssetFormScreen(key: AssetFormKey, actions: ShellActions) {
             selected = vm.category,
             onSelect = { vm.category = it },
         )
-        TextInput(vm.notes, { vm.notes = it }, stringResource(R.string.field_notes), singleLine = false, maxLength = 200)
+        // Catatan opsional: chip "+ Catatan" dulu, field muncul saat diketuk atau sudah berisi.
+        if (showNotes || vm.notes.isNotEmpty()) {
+            PillTextField(vm.notes, { vm.notes = it }, stringResource(R.string.field_notes), singleLine = false, maxLength = 200)
+        } else {
+            OptionalChip(stringResource(R.string.field_notes), { showNotes = true })
+        }
     }
 
     if (confirmDelete) {

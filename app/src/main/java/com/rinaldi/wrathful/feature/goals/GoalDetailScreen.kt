@@ -22,16 +22,21 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.foundation.layout.padding
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.rinaldi.wrathful.R
 import com.rinaldi.wrathful.core.designsystem.component.AmountDateDialog
-import com.rinaldi.wrathful.core.designsystem.component.AmountInput
+import com.rinaldi.wrathful.core.designsystem.component.BigAmountField
+import com.rinaldi.wrathful.core.designsystem.component.ChipRow
 import com.rinaldi.wrathful.core.designsystem.component.ConfirmDeleteDialog
-import com.rinaldi.wrathful.core.designsystem.component.DateInput
+import com.rinaldi.wrathful.core.designsystem.component.DateChip
+import com.rinaldi.wrathful.core.designsystem.component.InsetAmountRow
+import com.rinaldi.wrathful.core.designsystem.component.InsetGroup
+import com.rinaldi.wrathful.core.designsystem.component.OptionalChip
+import com.rinaldi.wrathful.core.designsystem.component.PillTextField
 import com.rinaldi.wrathful.core.designsystem.component.DetailScreen
 import com.rinaldi.wrathful.core.designsystem.component.FormNote
 import com.rinaldi.wrathful.core.designsystem.component.FormScreen
@@ -255,20 +260,36 @@ fun GoalFormScreen(key: GoalFormKey, actions: ShellActions) {
         onSave = { vm.save(currency) },
         onDelete = if (vm.isEdit) ({ confirmDelete = true }) else null,
     ) {
-        TextInput(
+        var showStarting by rememberSaveable { mutableStateOf(false) }
+        BigAmountField(
+            vm.targetText, { vm.targetText = it }, currency, stringResource(R.string.goal_target),
+            error = if (vm.showErrors && vm.target(currency) == null) stringResource(R.string.field_amount_invalid) else null,
+            caption = stringResource(R.string.goal_target),
+            modifier = Modifier.padding(vertical = Spacing.md),
+        )
+        PillTextField(
             vm.name, { vm.name = it }, stringResource(R.string.goal_name),
             error = if (vm.showErrors && vm.name.isBlank()) stringResource(R.string.field_required) else null,
-            capitalization = KeyboardCapitalization.Sentences, maxLength = 50,
+            maxLength = 50,
         )
-        AmountInput(
-            vm.targetText, { vm.targetText = it }, stringResource(R.string.goal_target), currency,
-            error = if (vm.showErrors && vm.target(currency) == null) stringResource(R.string.field_amount_invalid) else null,
-        )
-        if (!vm.isEdit) {
-            AmountInput(vm.startingText, { vm.startingText = it }, stringResource(R.string.goal_starting), currency, supporting = stringResource(R.string.goal_starting_hint))
+        // Saldo awal & tanggal target opsional: tampil sebagai chip "+ …" sampai diketuk.
+        ChipRow {
+            if (!vm.isEdit && !showStarting && vm.startingText.isEmpty()) {
+                OptionalChip(stringResource(R.string.goal_starting), { showStarting = true })
+            }
+            if (vm.hasDate) {
+                DateChip(vm.targetDate, { vm.targetDate = it })
+            } else {
+                OptionalChip(stringResource(R.string.goal_target_date), { vm.hasDate = true })
+            }
         }
-        SwitchRow(stringResource(R.string.goal_has_date), vm.hasDate, { vm.hasDate = it }, subtitle = stringResource(R.string.goal_has_date_desc))
-        if (vm.hasDate) DateInput(vm.targetDate, { vm.targetDate = it }, stringResource(R.string.goal_target_date))
+        if (!vm.isEdit && (showStarting || vm.startingText.isNotEmpty())) {
+            InsetGroup { InsetAmountRow(stringResource(R.string.goal_starting), vm.startingText, { vm.startingText = it }, currency) }
+            FormNote(stringResource(R.string.goal_starting_hint))
+        }
+        if (vm.hasDate) {
+            SwitchRow(stringResource(R.string.goal_has_date), true, { vm.hasDate = it }, subtitle = stringResource(R.string.goal_has_date_desc))
+        }
     }
 
     if (confirmDelete) {

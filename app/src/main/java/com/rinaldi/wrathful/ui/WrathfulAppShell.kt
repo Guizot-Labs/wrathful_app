@@ -89,7 +89,7 @@ val LocalDemoMode = compositionLocalOf { false }
 
 private enum class Overlay { None, Sections, Add }
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun WrathfulAppShell(
     startTab: TopLevelDestination,
@@ -114,6 +114,8 @@ fun WrathfulAppShell(
     var lastSection by rememberSaveable { mutableStateOf(TopLevelDestination.Spending) }
     LaunchedEffect(current) { if (current != TopLevelDestination.Overview) lastSection = current }
     var overlay by rememberSaveable { mutableStateOf(Overlay.None) }
+    val sheetStrategy = remember { BottomSheetSceneStrategy<NavKey>() }
+    val sheet = remember { BottomSheetSceneStrategy.bottomSheet() }
     val snackbarHostState = remember { SnackbarHostState() }
     val colors = WrathfulTheme.colors
 
@@ -156,6 +158,7 @@ fun WrathfulAppShell(
                 NavDisplay(
                     backStack = backStack,
                     onBack = { actions.back() },
+                    sceneStrategies = listOf(sheetStrategy),
                     entryDecorators = listOf(
                         rememberSaveableStateHolderNavEntryDecorator(),
                         rememberViewModelStoreNavEntryDecorator(),
@@ -170,17 +173,18 @@ fun WrathfulAppShell(
                         entry<AccountKey> { AccountScreen(innerPadding, actions) }
                         // Layar non-bagian punya Scaffold sendiri, jadi tidak memakai innerPadding.
                         entry<CardDetailKey> { CardDetailScreen(it, actions) }
-                        entry<CardFormKey> { CardFormScreen(it, actions) }
-                        entry<EntryFormKey> { EntryFormScreen(it, actions) }
-                        entry<BillFormKey> { BillFormScreen(it, actions) }
-                        entry<AssetFormKey> { AssetFormScreen(it, actions) }
+                        // Form tampil sebagai bottom sheet di atas layar asalnya.
+                        entry<CardFormKey>(metadata = sheet) { CardFormScreen(it, actions) }
+                        entry<EntryFormKey>(metadata = sheet) { EntryFormScreen(it, actions) }
+                        entry<BillFormKey>(metadata = sheet) { BillFormScreen(it, actions) }
+                        entry<AssetFormKey>(metadata = sheet) { AssetFormScreen(it, actions) }
                         entry<GoalDetailKey> { GoalDetailScreen(it, actions) }
-                        entry<GoalFormKey> { GoalFormScreen(it, actions) }
-                        entry<InstallmentFormKey> { InstallmentFormScreen(it, actions) }
-                        entry<MortgageFormKey> { MortgageFormScreen(it, actions) }
+                        entry<GoalFormKey>(metadata = sheet) { GoalFormScreen(it, actions) }
+                        entry<InstallmentFormKey>(metadata = sheet) { InstallmentFormScreen(it, actions) }
+                        entry<MortgageFormKey>(metadata = sheet) { MortgageFormScreen(it, actions) }
                         entry<MortgageDetailKey> { MortgageDetailScreen(it, actions) }
                         entry<DebtDetailKey> { DebtDetailScreen(it, actions) }
-                        entry<DebtFormKey> { DebtFormScreen(it, actions) }
+                        entry<DebtFormKey>(metadata = sheet) { DebtFormScreen(it, actions) }
                         entry<InboxKey> { InboxScreen(actions) }
                         entry<AutomationKey> { AutomationSettingsScreen(actions) }
                         entry<ParserTestKey> { ParserTestScreen(actions) }

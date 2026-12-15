@@ -12,16 +12,21 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.rinaldi.wrathful.R
-import com.rinaldi.wrathful.core.designsystem.component.AmountInput
-import com.rinaldi.wrathful.core.designsystem.component.ChipGrid
-import com.rinaldi.wrathful.core.designsystem.component.ChipOption
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CreditCard
+import androidx.compose.ui.Modifier
+import com.rinaldi.wrathful.core.designsystem.component.BigAmountField
+import com.rinaldi.wrathful.core.designsystem.component.ChipRow
 import com.rinaldi.wrathful.core.designsystem.component.ConfirmDeleteDialog
-import com.rinaldi.wrathful.core.designsystem.component.DateInput
+import com.rinaldi.wrathful.core.designsystem.component.DateChip
 import com.rinaldi.wrathful.core.designsystem.component.FormNote
 import com.rinaldi.wrathful.core.designsystem.component.FormScreen
+import com.rinaldi.wrathful.core.designsystem.component.MenuChip
+import com.rinaldi.wrathful.core.designsystem.component.PillTextField
 import com.rinaldi.wrathful.core.designsystem.component.SegmentedInput
-import com.rinaldi.wrathful.core.designsystem.component.SelectInput
-import com.rinaldi.wrathful.core.designsystem.component.TextInput
+import com.rinaldi.wrathful.core.designsystem.theme.Spacing
 import com.rinaldi.wrathful.core.model.Category
 import com.rinaldi.wrathful.core.model.EntryType
 import com.rinaldi.wrathful.core.money.Currency
@@ -153,34 +158,40 @@ fun EntryFormScreen(key: EntryFormKey, actions: ShellActions) {
         onBack = actions.back,
         onSave = vm::save,
         onDelete = if (vm.isEdit) ({ confirmDelete = true }) else null,
+        headerCenter = { SegmentedInput(EntryType.entries, vm.type, { stringResource(it.label) }, vm::changeType) },
     ) {
-        SegmentedInput(EntryType.entries, vm.type, { stringResource(it.label) }, vm::changeType)
-        AmountInput(
-            vm.amountText, { vm.amountText = it }, stringResource(R.string.field_amount), currency,
+        BigAmountField(
+            vm.amountText, { vm.amountText = it }, currency, stringResource(R.string.field_amount),
             error = if (vm.showErrors && vm.amount() == null) stringResource(R.string.field_amount_invalid) else null,
+            caption = if (vm.isForeign) stringResource(R.string.entry_foreign_note, currency.code) else null,
+            modifier = Modifier.padding(vertical = Spacing.md),
         )
-        if (vm.isForeign) FormNote(stringResource(R.string.entry_foreign_note, currency.code))
-        ChipGrid(
-            label = stringResource(R.string.field_category),
-            options = Category.forType(vm.type).map { ChipOption(it, stringResource(it.visual.label), it.visual.icon, it.visual.color) },
-            selected = vm.category,
-            onSelect = { vm.category = it },
-        )
-        TextInput(vm.description, { vm.description = it }, stringResource(R.string.field_description), maxLength = 80)
-        DateInput(vm.date, { vm.date = it }, stringResource(R.string.field_date))
-        if (vm.type == EntryType.Expense && cards.isNotEmpty()) {
-            SelectInput(
-                label = stringResource(R.string.entry_paid_with),
-                options = listOf<String?>(null) + cards.map { it.id },
-                selected = vm.cardId,
-                optionLabel = { id ->
-                    val c = cards.firstOrNull { it.id == id }
-                    if (c == null) stringResource(R.string.entry_paid_cash)
-                    else listOfNotNull(c.bankName, c.productName, c.last4?.let { "•••• $it" }).joinToString(" · ")
-                },
-                onSelect = { vm.cardId = it },
-                supporting = if (selectedCard?.type?.hasLimit == true) stringResource(R.string.entry_card_limit_note) else null,
+        PillTextField(vm.description, { vm.description = it }, stringResource(R.string.field_description))
+        ChipRow {
+            DateChip(vm.date, { vm.date = it })
+            MenuChip(
+                options = Category.forType(vm.type),
+                selected = vm.category,
+                optionLabel = { stringResource(it.visual.label) },
+                onSelect = { vm.category = it },
+                optionIcon = { it.visual.icon to it.visual.color },
             )
+            if (vm.type == EntryType.Expense && cards.isNotEmpty()) {
+                MenuChip(
+                    options = listOf<String?>(null) + cards.map { it.id },
+                    selected = vm.cardId,
+                    optionLabel = { id ->
+                        val c = cards.firstOrNull { it.id == id }
+                        if (c == null) stringResource(R.string.entry_paid_cash)
+                        else listOfNotNull(c.bankName, c.last4?.let { "••$it" }).joinToString(" ")
+                    },
+                    onSelect = { vm.cardId = it },
+                    icon = Icons.Outlined.CreditCard,
+                )
+            }
+        }
+        if (vm.type == EntryType.Expense && selectedCard?.type?.hasLimit == true) {
+            FormNote(stringResource(R.string.entry_card_limit_note), Modifier.fillMaxWidth())
         }
     }
 

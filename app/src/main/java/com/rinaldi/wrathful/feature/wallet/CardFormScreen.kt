@@ -40,7 +40,13 @@ import androidx.lifecycle.viewModelScope
 import com.rinaldi.wrathful.R
 import com.rinaldi.wrathful.core.designsystem.component.AmountInput
 import com.rinaldi.wrathful.core.designsystem.component.CardVisual
+import com.rinaldi.wrathful.core.designsystem.component.FormError
 import com.rinaldi.wrathful.core.designsystem.component.FormNote
+import com.rinaldi.wrathful.core.designsystem.component.InsetAmountRow
+import com.rinaldi.wrathful.core.designsystem.component.InsetDivider
+import com.rinaldi.wrathful.core.designsystem.component.InsetGroup
+import com.rinaldi.wrathful.core.designsystem.component.InsetSelectRow
+import com.rinaldi.wrathful.core.designsystem.component.InsetTextRow
 import com.rinaldi.wrathful.core.designsystem.component.FormScreen
 import com.rinaldi.wrathful.core.designsystem.component.LocalMainCurrency
 import com.rinaldi.wrathful.core.designsystem.component.SegmentedInput
@@ -170,51 +176,60 @@ fun CardFormScreen(key: CardFormKey, actions: ShellActions) {
             type = vm.type,
             theme = vm.theme,
         )
-        SegmentedInput(CardType.entries, vm.type, { stringResource(it.label) }, { vm.type = it })
-        TextInput(
-            vm.bankName, { vm.bankName = it }, stringResource(R.string.card_bank),
-            error = if (vm.showErrors && vm.bankError()) stringResource(R.string.field_required) else null,
-            capitalization = KeyboardCapitalization.Words, maxLength = 40,
-        )
-        TextInput(vm.productName, { vm.productName = it }, stringResource(R.string.card_product), capitalization = KeyboardCapitalization.Words, maxLength = 40)
-        TextInput(
-            vm.last4, { v -> vm.last4 = v.filter(Char::isDigit) }, stringResource(R.string.card_last4),
-            error = if (vm.showErrors && vm.last4Error()) stringResource(R.string.card_last4_invalid) else null,
-            supporting = stringResource(R.string.card_sensitive_note),
-            keyboardType = KeyboardType.NumberPassword, maxLength = 4,
-        )
         ThemePicker(vm.theme) { vm.theme = it }
+        SegmentedInput(CardType.entries, vm.type, { stringResource(it.label) }, { vm.type = it })
+
+        // Identitas kartu: baris label kiri / isian kanan.
+        val bankErr = vm.showErrors && vm.bankError()
+        val last4Err = vm.showErrors && vm.last4Error()
+        InsetGroup {
+            InsetTextRow(stringResource(R.string.card_bank), vm.bankName, { vm.bankName = it }, placeholder = stringResource(R.string.field_required), maxLength = 40, error = bankErr)
+            InsetDivider()
+            InsetTextRow(stringResource(R.string.card_product), vm.productName, { vm.productName = it }, maxLength = 40)
+            InsetDivider()
+            InsetTextRow(
+                stringResource(R.string.card_last4), vm.last4, { v -> vm.last4 = v.filter(Char::isDigit) },
+                placeholder = "1234", keyboardType = KeyboardType.NumberPassword, capitalization = KeyboardCapitalization.None, maxLength = 4, error = last4Err,
+            )
+        }
+        when {
+            bankErr -> FormError(stringResource(R.string.card_bank) + ": " + stringResource(R.string.field_required))
+            last4Err -> FormError(stringResource(R.string.card_last4_invalid))
+            else -> FormNote(stringResource(R.string.card_sensitive_note))
+        }
 
         if (vm.type.hasLimit) {
-            AmountInput(
-                vm.limitText, { vm.limitText = it }, stringResource(R.string.card_limit), currency,
-                error = if (vm.showErrors && vm.limitError(currency)) stringResource(R.string.field_amount_invalid) else null,
-            )
-            if (!vm.isEdit) {
-                AmountInput(
-                    vm.openingUsedText, { vm.openingUsedText = it }, stringResource(R.string.card_opening_used), currency,
-                    supporting = stringResource(R.string.card_opening_used_help),
+            val limitErr = vm.showErrors && vm.limitError(currency)
+            val days = listOf<Int?>(null) + (1..31).toList()
+            val groupOptions = listOf<String?>(null) + groups.map { it.id } + NEW_GROUP
+            InsetGroup {
+                InsetAmountRow(stringResource(R.string.card_limit), vm.limitText, { vm.limitText = it }, currency, error = limitErr)
+                if (!vm.isEdit) {
+                    InsetDivider()
+                    InsetAmountRow(stringResource(R.string.card_opening_used), vm.openingUsedText, { vm.openingUsedText = it }, currency)
+                }
+                InsetDivider()
+                InsetSelectRow(stringResource(R.string.card_statement_day), days, vm.statementDay, { dayLabel(it) }, { vm.statementDay = it })
+                InsetDivider()
+                InsetSelectRow(stringResource(R.string.card_due_day), days, vm.dueDay, { dayLabel(it) }, { vm.dueDay = it })
+                InsetDivider()
+                InsetSelectRow(
+                    label = stringResource(R.string.card_group),
+                    options = groupOptions,
+                    selected = vm.groupId,
+                    optionLabel = { id ->
+                        when (id) {
+                            null -> stringResource(R.string.card_group_none)
+                            NEW_GROUP -> stringResource(R.string.card_group_new)
+                            else -> groups.firstOrNull { it.id == id }?.name ?: stringResource(R.string.card_group_none)
+                        }
+                    },
+                    onSelect = { if (it == NEW_GROUP) showGroupDialog = true else vm.groupId = it },
                 )
             }
-            val days = listOf<Int?>(null) + (1..31).toList()
-            SelectInput(stringResource(R.string.card_statement_day), days, vm.statementDay, { dayLabel(it) }, { vm.statementDay = it })
-            SelectInput(stringResource(R.string.card_due_day), days, vm.dueDay, { dayLabel(it) }, { vm.dueDay = it }, supporting = stringResource(R.string.day_n_end_hint))
-
-            val groupOptions = listOf<String?>(null) + groups.map { it.id } + NEW_GROUP
-            SelectInput(
-                label = stringResource(R.string.card_group),
-                options = groupOptions,
-                selected = vm.groupId,
-                optionLabel = { id ->
-                    when (id) {
-                        null -> stringResource(R.string.card_group_none)
-                        NEW_GROUP -> stringResource(R.string.card_group_new)
-                        else -> groups.firstOrNull { it.id == id }?.name ?: stringResource(R.string.card_group_none)
-                    }
-                },
-                onSelect = { if (it == NEW_GROUP) showGroupDialog = true else vm.groupId = it },
-                supporting = stringResource(R.string.card_group_help),
-            )
+            if (limitErr) FormError(stringResource(R.string.card_limit) + ": " + stringResource(R.string.field_amount_invalid))
+            if (!vm.isEdit) FormNote(stringResource(R.string.card_opening_used_help))
+            FormNote(stringResource(R.string.card_group_help) + " " + stringResource(R.string.day_n_end_hint))
         } else {
             FormNote(stringResource(R.string.card_debit_note))
         }

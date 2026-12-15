@@ -13,16 +13,24 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.rinaldi.wrathful.R
-import com.rinaldi.wrathful.core.designsystem.component.AmountInput
-import com.rinaldi.wrathful.core.designsystem.component.ChipGrid
-import com.rinaldi.wrathful.core.designsystem.component.ChipOption
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.CreditCard
+import androidx.compose.material.icons.outlined.EventRepeat
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.rinaldi.wrathful.core.designsystem.component.BigAmountField
+import com.rinaldi.wrathful.core.designsystem.component.ChipRow
 import com.rinaldi.wrathful.core.designsystem.component.ConfirmDeleteDialog
+import com.rinaldi.wrathful.core.designsystem.component.DayGrid
 import com.rinaldi.wrathful.core.designsystem.component.FormScreen
+import com.rinaldi.wrathful.core.designsystem.component.IconTile
 import com.rinaldi.wrathful.core.designsystem.component.LocalMainCurrency
-import com.rinaldi.wrathful.core.designsystem.component.SegmentedInput
-import com.rinaldi.wrathful.core.designsystem.component.SelectInput
+import com.rinaldi.wrathful.core.designsystem.component.MenuChip
+import com.rinaldi.wrathful.core.designsystem.component.PillTextField
 import com.rinaldi.wrathful.core.designsystem.component.SwitchRow
-import com.rinaldi.wrathful.core.designsystem.component.TextInput
 import com.rinaldi.wrathful.core.model.BillFrequency
 import com.rinaldi.wrathful.core.model.Category
 import com.rinaldi.wrathful.core.model.EntryType
@@ -132,44 +140,54 @@ fun BillFormScreen(key: BillFormKey, actions: ShellActions) {
         onSave = { vm.save(currency) },
         onDelete = if (vm.isEdit) ({ confirmDelete = true }) else null,
     ) {
-        TextInput(
+        val visual = vm.category.visual
+        // Ikon kategori besar di atas nominal: penanda visual tagihan ini.
+        IconTile(visual.icon, visual.color, Modifier.align(Alignment.CenterHorizontally).size(64.dp))
+        BigAmountField(
+            vm.amountText, { vm.amountText = it }, currency, stringResource(R.string.field_amount),
+            error = if (vm.showErrors && vm.amount(currency) == null) stringResource(R.string.field_amount_invalid) else null,
+            caption = "${currency.code} · ${stringResource(vm.frequency.label)}",
+        )
+        PillTextField(
             vm.name, { vm.name = it }, stringResource(R.string.field_name),
             error = if (vm.showErrors && vm.name.isBlank()) stringResource(R.string.field_required) else null,
             capitalization = KeyboardCapitalization.Words, maxLength = 50,
         )
-        AmountInput(
-            vm.amountText, { vm.amountText = it }, stringResource(R.string.field_amount), currency,
-            error = if (vm.showErrors && vm.amount(currency) == null) stringResource(R.string.field_amount_invalid) else null,
-        )
-        SegmentedInput(BillFrequency.entries, vm.frequency, { stringResource(it.label) }, vm::changeFrequency)
-        when (vm.frequency) {
-            BillFrequency.Weekly -> SelectInput(stringResource(R.string.bill_due_weekday), (1..7).toList(), vm.dueDay, { weekdayName(it) }, { vm.dueDay = it })
-            BillFrequency.Monthly -> SelectInput(
-                stringResource(R.string.bill_due_day), (1..31).toList(), vm.dueDay, { stringResource(R.string.day_n, it) }, { vm.dueDay = it },
-                supporting = stringResource(R.string.day_n_end_hint),
+        ChipRow {
+            MenuChip(BillFrequency.entries, vm.frequency, { stringResource(it.label) }, vm::changeFrequency, icon = Icons.Outlined.EventRepeat)
+            when (vm.frequency) {
+                BillFrequency.Weekly -> MenuChip((1..7).toList(), vm.dueDay, { weekdayName(it) }, { vm.dueDay = it }, icon = Icons.Outlined.CalendarMonth)
+                BillFrequency.Yearly -> MenuChip((1..12).toList(), vm.dueMonth, { monthName(it) }, { vm.dueMonth = it }, icon = Icons.Outlined.CalendarMonth)
+                BillFrequency.Monthly -> Unit
+            }
+            MenuChip(
+                options = Category.forType(EntryType.Expense),
+                selected = vm.category,
+                optionLabel = { stringResource(it.visual.label) },
+                onSelect = { vm.category = it },
+                optionIcon = { it.visual.icon to it.visual.color },
             )
-            BillFrequency.Yearly -> {
-                SelectInput(stringResource(R.string.bill_due_month), (1..12).toList(), vm.dueMonth, { monthName(it) }, { vm.dueMonth = it })
-                SelectInput(stringResource(R.string.bill_due_day), (1..31).toList(), vm.dueDay, { stringResource(R.string.day_n, it) }, { vm.dueDay = it })
+            if (cards.isNotEmpty()) {
+                MenuChip(
+                    options = listOf<String?>(null) + cards.map { it.id },
+                    selected = vm.cardId,
+                    optionLabel = { id ->
+                        cards.firstOrNull { it.id == id }?.let { c -> listOfNotNull(c.bankName, c.last4?.let { "••$it" }).joinToString(" ") }
+                            ?: stringResource(R.string.bill_pay_manual)
+                    },
+                    onSelect = { vm.cardId = it; if (it == null) vm.autoDebit = false },
+                    icon = Icons.Outlined.CreditCard,
+                )
             }
         }
-        ChipGrid(
-            label = stringResource(R.string.field_category),
-            options = Category.forType(EntryType.Expense).map { ChipOption(it, stringResource(it.visual.label), it.visual.icon, it.visual.color) },
-            selected = vm.category,
-            onSelect = { vm.category = it },
-        )
-        if (cards.isNotEmpty()) {
-            SelectInput(
-                label = stringResource(R.string.bill_pay_with),
-                options = listOf<String?>(null) + cards.map { it.id },
-                selected = vm.cardId,
-                optionLabel = { id ->
-                    cards.firstOrNull { it.id == id }?.let { c -> listOfNotNull(c.bankName, c.last4?.let { "•••• $it" }).joinToString(" ") }
-                        ?: stringResource(R.string.bill_pay_manual)
-                },
-                onSelect = { vm.cardId = it; if (it == null) vm.autoDebit = false },
+        if (vm.frequency != BillFrequency.Weekly) {
+            DayGrid(
+                selected = vm.dueDay,
+                onSelect = { vm.dueDay = it },
+                label = stringResource(R.string.bill_due_day) + " · " + stringResource(R.string.day_n_end_hint),
             )
+        }
+        if (cards.isNotEmpty() && vm.cardId != null) {
             SwitchRow(
                 title = stringResource(R.string.bill_auto_debit),
                 subtitle = stringResource(R.string.bill_auto_debit_desc),

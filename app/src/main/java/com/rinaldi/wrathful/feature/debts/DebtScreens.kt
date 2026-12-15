@@ -35,7 +35,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.rinaldi.wrathful.R
 import com.rinaldi.wrathful.core.designsystem.component.AmountDateDialog
-import com.rinaldi.wrathful.core.designsystem.component.AmountInput
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.outlined.NotificationsActive
+import com.rinaldi.wrathful.core.designsystem.component.BigAmountField
+import com.rinaldi.wrathful.core.designsystem.component.ChipRow
+import com.rinaldi.wrathful.core.designsystem.component.DateChip
+import com.rinaldi.wrathful.core.designsystem.component.MenuChip
+import com.rinaldi.wrathful.core.designsystem.component.OptionalChip
+import com.rinaldi.wrathful.core.designsystem.component.PillTextField
 import com.rinaldi.wrathful.core.designsystem.component.ConfirmDeleteDialog
 import com.rinaldi.wrathful.core.designsystem.component.DateInput
 import com.rinaldi.wrathful.core.designsystem.component.DetailScreen
@@ -405,36 +412,46 @@ fun DebtFormScreen(key: DebtFormKey, actions: ShellActions) {
         onBack = actions.back,
         onSave = { vm.save(currency) },
         onDelete = if (vm.isEdit) ({ confirmDelete = true }) else null,
-    ) {
-        if (!vm.isEdit) {
+        headerCenter = if (vm.isEdit) null else ({
             SegmentedInput(DebtKind.entries, vm.kind, { stringResource(if (it == DebtKind.Receivable) R.string.debt_kind_receivable else R.string.debt_kind_borrowing) }, { vm.kind = it })
+        }),
+    ) {
+        var showNote by rememberSaveable { mutableStateOf(false) }
+        if (!vm.isEdit) {
+            BigAmountField(
+                vm.amountText, { vm.amountText = it }, currency, stringResource(R.string.field_amount),
+                error = if (vm.showErrors && vm.amount(currency) == null) stringResource(R.string.field_amount_invalid) else null,
+                modifier = Modifier.padding(vertical = Spacing.md),
+            )
         }
-        TextInput(
+        PillTextField(
             vm.name, { vm.name = it }, stringResource(if (receivable) R.string.receivable_person else R.string.borrowing_lender),
             error = if (vm.showErrors && vm.name.isBlank()) stringResource(R.string.field_required) else null,
             capitalization = KeyboardCapitalization.Words, maxLength = 50,
         )
-        if (!vm.isEdit) {
-            AmountInput(
-                vm.amountText, { vm.amountText = it }, stringResource(R.string.field_amount), currency,
-                error = if (vm.showErrors && vm.amount(currency) == null) stringResource(R.string.field_amount_invalid) else null,
-            )
-            DateInput(vm.date, { vm.date = it }, stringResource(R.string.field_date))
-        } else {
-            FormNote(stringResource(R.string.debt_edit_amount_hint))
+        if (vm.isEdit) FormNote(stringResource(R.string.debt_edit_amount_hint))
+        ChipRow {
+            if (!vm.isEdit) DateChip(vm.date, { vm.date = it })
+            if (vm.hasDue) {
+                // Diberi awalan supaya tidak tertukar dengan tanggal pinjam.
+                DateChip(vm.dueDate, { vm.dueDate = it }, prefix = stringResource(R.string.debt_due_date))
+                MenuChip(
+                    REMIND_OPTIONS,
+                    vm.remindDays,
+                    { d -> if (d == null) stringResource(R.string.debt_remind_on_day) else pluralStringResource(R.plurals.debt_remind_before, d, d) },
+                    { vm.remindDays = it },
+                    icon = Icons.Outlined.NotificationsActive,
+                )
+            } else {
+                OptionalChip(stringResource(R.string.debt_due_date), { vm.hasDue = true })
+            }
+            if (!showNote && vm.note.isEmpty()) OptionalChip(stringResource(R.string.field_notes), { showNote = true })
         }
-        TextInput(vm.note, { vm.note = it }, stringResource(R.string.field_notes), maxLength = 80)
-        SwitchRow(stringResource(R.string.debt_has_due), vm.hasDue, { vm.hasDue = it })
         if (vm.hasDue) {
-            DateInput(vm.dueDate, { vm.dueDate = it }, stringResource(R.string.debt_due_date))
-            SelectInput(
-                stringResource(R.string.debt_remind),
-                REMIND_OPTIONS,
-                vm.remindDays,
-                { d -> if (d == null) stringResource(R.string.debt_remind_on_day) else pluralStringResource(R.plurals.debt_remind_before, d, d) },
-                { vm.remindDays = it },
-                supporting = stringResource(R.string.debt_remind_hint),
-            )
+            SwitchRow(stringResource(R.string.debt_has_due), true, { vm.hasDue = it }, subtitle = stringResource(R.string.debt_remind_hint))
+        }
+        if (showNote || vm.note.isNotEmpty()) {
+            PillTextField(vm.note, { vm.note = it }, stringResource(R.string.field_notes), maxLength = 80)
         }
         SwitchRow(
             stringResource(R.string.debt_exclude),
