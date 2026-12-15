@@ -36,6 +36,8 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
@@ -213,12 +215,27 @@ fun EmptyState(
 fun SheetModal(
     onDismiss: () -> Unit,
     content: @Composable ColumnScope.() -> Unit,
+) = ClosableSheetModal(onDismiss) { content() }
+
+/**
+ * [SheetModal] yang memberi isinya fungsi `close { … }`: sheet turun dengan animasi dulu, baru
+ * aksi dijalankan (mis. mengeluarkan sheet dari komposisi). Wajib untuk sheet yang dibuka dari
+ * dalam sheet lain — sheet yang langsung dibuang meninggalkan jendela sheet induk yang tak
+ * terlihat tapi menahan semua sentuhan.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ClosableSheetModal(
+    onDismiss: () -> Unit,
+    content: @Composable ColumnScope.(close: (after: () -> Unit) -> Unit) -> Unit,
 ) {
     // Tanpa posisi setengah terbuka: sheet langsung penuh lalu bisa ditarik turun untuk ditutup.
-    val sheetState = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded))
+    val state = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded))
+    val scope = rememberCoroutineScope()
+    val close: (() -> Unit) -> Unit = { after -> scope.launch { state.hide() }.invokeOnCompletion { after() } }
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = sheetState,
+        sheetState = state,
         shape = Shapes.sheetTop,
         containerColor = if (WrathfulTheme.colors.isDark) androidx.compose.ui.graphics.Color(0xFF151515) else WrathfulTheme.colors.page,
         contentColor = WrathfulTheme.colors.textPrimary,
@@ -231,7 +248,6 @@ fun SheetModal(
                 .padding(horizontal = Spacing.gutter)
                 .navigationBarsPadding()
                 .padding(bottom = Spacing.lg),
-            content = content,
-        )
+        ) { content(close) }
     }
 }
